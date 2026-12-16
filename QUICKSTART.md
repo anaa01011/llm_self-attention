@@ -1,10 +1,12 @@
-# Quick Start Guide - Deep Reasoning LLM
-This modal repo is something im open sourcing, so that all of us can contribite to the archeture and make it compete propietary modals out there and train our own modal on our own datasets. 
-The principle here is simple.
-- We all contribute to the archeture and make it one of the best.
-- we train the modal on our own datasets rather tha getting so called open source modals as their pretained weights. 
-- or if someone has trained this model on some largeer weights then anyone can load those weights and run the modal.
-- This guide will help you get started with training your own deep reasoning language model.
+# Quick Start Guide — Deep Reasoning LLM
+
+This repository implements a from-scratch reasoning-focused transformer language model. It is open source so the community can contribute to the architecture and train their own models on their own datasets.
+
+## Philosophy
+
+- **Community-driven architecture** — contribute improvements that benefit everyone
+- **Train on your own data** — no reliance on pre-trained weights from closed models
+- **Weight portability** — anyone can load and run weights trained by others
 
 ## Prerequisites
 
@@ -12,244 +14,82 @@ The principle here is simple.
 - CUDA-capable GPU (recommended: 16GB+ VRAM for base model)
 - 50GB+ free disk space
 
-## Step 1: Setup Environment
-
-### Create and activate virtual environment
+## Step 1: Setup
 
 ```bash
-# Create virtual environment
-python -m venv venv
-
-# Activate (macOS/Linux)
-source venv/bin/activate
-
-# Activate (Windows)
-venv\Scripts\activate
+git clone <your-fork>
+cd llm_self-attention
+make install
 ```
 
-### Install dependencies
+Or manually:
 
 ```bash
-pip install --upgrade pip
-pip install -r requirements.txt
+python3 -m pip install --upgrade pip
+python3 -m pip install -r requirements.txt
 ```
 
-## Step 2: Prepare Your Data
-
-You have two options:
-
-### Option A: Use sample data (for testing)
+## Step 2: Generate Sample Data
 
 ```bash
-python scripts/prepare_sample_data.py
+make data
 ```
 
-### Option B: Use your own data
+This creates a small dataset at `data/train/train.jsonl` and `data/eval/eval.jsonl`.
 
-1. Create training data in JSONL format:
-```json
-{"text": "Your training text here"}
-{"question": "What is...", "reasoning": "Let me think...", "answer": "The answer is..."}
-```
-
-2. Place files in:
-   - `data/train/` - Training data
-   - `data/eval/` - Evaluation data
-   - `data/raw/` - Raw text for tokenizer
-
-## Step 3: Train Tokenizer
+## Step 3: Train the Tokenizer
 
 ```bash
-python scripts/train_tokenizer.py \
-    --data_dir data/raw \
-    --output_dir tokenizer \
-    --vocab_size 50000 \
-    --model_type unigram
+make tokenizer
 ```
 
-This will create:
-- `tokenizer/tokenizer.model` - SentencePiece model
-- `tokenizer/tokenizer.vocab` - Vocabulary file
+Trains a SentencePiece Unigram tokenizer on your dataset (vocab size: 50,000 by default).
 
-## Step 4: Verify Model Configuration
-
-Check the configuration file and estimated parameters:
+## Step 4: Start Training
 
 ```bash
-python -c "from src.model import ReasoningLLMConfig; config = ReasoningLLMConfig(); config.print_config()"
+make train
 ```
 
-Expected output:
-```
-============================================================
-Deep Reasoning LLM Configuration
-============================================================
-Vocabulary Size:        50,000
-Hidden Size:            768
-Number of Layers:       12
-Attention Heads:        12
-Head Dimension:         64
-FFN Intermediate Size:  3,072
-Max Sequence Length:    512
-Estimated Parameters:   110-125M
-============================================================
-```
+Uses the configuration in `configs/base_config.yaml` by default.
 
-## Step 5: Train the Model
-
-### Basic training
+To train with a specific preset:
 
 ```bash
-python scripts/train.py \
-    --config configs/base_config.yaml \
-    --tokenizer_path tokenizer/tokenizer.model
+python3 scripts/train.py --preset nano      # 138M parameters (~4 GB VRAM)
+python3 scripts/train.py --preset base      # 190M parameters (~6 GB VRAM)
+python3 scripts/train.py --preset medium    # 460M parameters (~12 GB VRAM)
+python3 scripts/train.py --preset large     # 1.2B parameters (~24 GB VRAM)
+python3 scripts/train.py --preset xlarge    # 2.7B parameters (~48 GB VRAM)
 ```
 
-### Training with custom settings
-
-Edit `configs/base_config.yaml` to adjust:
-- Batch size
-- Learning rate
-- Training steps
-- Model dimensions
-
-### Monitor training
+## Step 5: Run Inference
 
 ```bash
-# TensorBoard
-tensorboard --logdir logs/
-
-# Or use Weights & Biases (set wandb_enabled: true in config)
+make inference
 ```
 
-## Step 6: Generate Text (Inference)
-
-### Single generation
+Or:
 
 ```bash
-python scripts/inference.py \
-    --checkpoint checkpoints/checkpoint-10000 \
-    --prompt "Let's solve 25 + 17 step by step:" \
-    --max_length 200
+python3 scripts/inference.py --prompt "Your question here"
 ```
 
-### Interactive mode
+## Custom Training
+
+Override any config parameter from the command line:
 
 ```bash
-python scripts/inference.py \
-    --checkpoint checkpoints/checkpoint-10000 \
-    --interactive
+python3 scripts/train.py \
+    --preset base \
+    --learning_rate 1e-4 \
+    --batch_size 4 \
+    --max_steps 50000
 ```
-
-## Scaling Your Model
-
-To train larger models, use the scaling presets:
-
-```bash
-# Copy scaling preset to your config
-cp configs/scaling_presets.yaml configs/my_config.yaml
-
-# Edit configs/my_config.yaml to select model size
-# Then train with that config
-python scripts/train.py --config configs/my_config.yaml
-```
-
-Available sizes:
-- **Small**: ~110M params (base config)
-- **Medium**: ~350M params
-- **Large**: ~760M params
-- **XLarge**: ~1.3B params
-- **XXLarge**: ~2.7B params
-
-## Tips for Best Results
-
-### Data Quality
-- Use high-quality, diverse datasets
-- Include reasoning examples (chain-of-thought)
-- Mix different data types (text, code, math)
-- Clean and deduplicate your data
-
-### Training
-- Start with a smaller model to validate your pipeline
-- Use mixed precision (BF16) to save memory
-- Monitor validation loss to prevent overfitting
-- Save checkpoints frequently
-
-### Hardware Requirements by Model Size
-
-| Model Size | Min VRAM | Recommended | Batch Size |
-|------------|----------|-------------|------------|
-| Small (110M) | 8GB | 16GB | 32 |
-| Medium (350M) | 16GB | 24GB | 16 |
-| Large (760M) | 24GB | 40GB | 8 |
-| XLarge (1.3B) | 40GB | 80GB | 4 |
-
-### Distributed Training
-
-For larger models, use distributed training:
-
-```bash
-# Single machine, multiple GPUs
-torchrun --nproc_per_node=4 scripts/train.py --config configs/base_config.yaml
-```
-
-## Recommended Datasets
-
-For production-quality training:
-
-1. **General Text**:
-   - OpenWebText
-   - The Pile
-   - C4 (Colossal Clean Crawled Corpus)
-
-2. **Reasoning**:
-   - GSM8K (math word problems)
-   - MATH dataset
-   - StrategyQA
-   - CommonsenseQA
-
-3. **Code**:
-   - The Stack
-   - CodeParrot
-   - GitHub Code
-
-4. **Chain-of-Thought**:
-   - CoT datasets from Google Research
-   - Self-instruct datasets
-   - OpenOrca
-
-## Troubleshooting
-
-### Out of Memory (OOM)
-- Reduce batch size
-- Increase gradient accumulation steps
-- Use smaller sequence length
-- Enable gradient checkpointing
-
-### Slow Training
-- Increase number of data workers
-- Use SSD for data storage
-- Enable mixed precision training
-- Consider using Flash Attention
-
-### Poor Performance
-- Train longer (more steps)
-- Increase model size
-- Improve data quality
-- Adjust learning rate
 
 ## Next Steps
 
-1. **Experiment with prompts**: Test different reasoning prompts
-2. **Fine-tune for specific tasks**: Adapt the model to your use case
-3. **Evaluate**: Create benchmarks to measure reasoning ability
-4. **Iterate**: Continuously improve data and training setup
-
-## Support and Resources
-
-- Configuration reference: See `configs/base_config.yaml`
-- Scaling guide: See `configs/scaling_presets.yaml`
-- Model architecture: See `src/model/model.py`
-- Training code: See `src/training/trainer.py`
-
-keep training.
+- See [SCALING_GUIDE.md](./SCALING_GUIDE.md) for details on each preset
+- See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full architecture reference
+- See [EXPERT_ITERATION_READY.md](./EXPERT_ITERATION_READY.md) for self-improvement training
+- See [GQA_FLASH_ATTENTION_UPGRADE.md](./GQA_FLASH_ATTENTION_UPGRADE.md) for attention mechanism details
