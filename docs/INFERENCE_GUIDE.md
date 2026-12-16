@@ -491,4 +491,8 @@ curl -X POST http://localhost:5000/generate \
 
 ---
 
-*See [`TRAINING_GUIDE.md`](TRAINING_GUIDE.md) for training setup and [`EXPERT_ITERATION_READY.md`](EXPERT_ITERATION_READY.md) for the self-improvement loop.*
+## See Also
+- [Training Guide](TRAINING_GUIDE.md) — training the model before inference
+- [Tokenization](TOKENIZATION.md) — tokenizer encoding/decoding details
+- [Expert Iteration](../EXPERT_ITERATION_READY.md) — improving model quality through self-play
+- [GQA Flash Attention Upgrade](../GQA_FLASH_ATTENTION_UPGRADE.md) — inference speed benchmarks

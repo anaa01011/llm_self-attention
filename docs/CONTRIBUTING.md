@@ -232,151 +232,112 @@ def evaluate_gsm8k(model, tokenizer):
 | Optimisation | Current | Target | Effort |
 |-------------|---------|--------|--------|
 | KV cache quantisation | None | INT8 KV cache | Medium |
-| PagedAttention | None | vLLM-style paging | Hard |
-| Speculative decoding | None | 2× faster generation | Hard |
-| Continuous batching | None | Production server | Medium |
-| ONNX/TensorRT export | None | 3× faster inference | Medium |
-| Quantisation (AWQ/GPTQ) | None | 4-bit inference | Medium |
+| PagedAttention | None | vLLM-style paged KV cache | Hard |
+| Speculative decoding | None | Draft model + verification | Hard |
+| Flash Attention | None | FlashAttention-2/3 | Medium |
+| TensorRT/ONNX | None | Optimised inference graphs | Medium |
 
 ---
 
 ## Pull Request Guidelines
 
-### PR Checklist
+### Before Submitting
 
-Before submitting:
+1. **Run the smoke test:**
+   ```bash
+   python scripts/train.py --config configs/test_config.yaml
+   ```
+   If it fails, your PR will be rejected.
 
-- [ ] Code follows existing style (format with `black`)
-- [ ] Smoke test passes (`python scripts/train.py --config configs/test_config.yaml`)
-- [ ] New code is tested (unit tests or manual verification)
-- [ ] Documentation is updated (docstrings, relevant .md files)
-- [ ] Config changes are backward-compatible (or migration guide provided)
-- [ ] No new dependencies without discussion
+2. **Run any relevant unit tests:**
+   ```bash
+   python -m pytest tests/
+   ```
 
-### PR Title Format
+3. **Update documentation** if your change affects:
+   - User-facing behaviour (new config options, changed APIs)
+   - Training process (new hyperparameters, different convergence)
+   - Architecture (new components, changed layer structure)
 
-```
-type(scope): brief description
-
-Types: feat, fix, docs, refactor, test, perf, config
-Scope: model, trainer, tokenizer, data, inference, docs
-
-Examples:
-  feat(model): add Mixture of Experts FFN
-  fix(trainer): handle NaN loss with gradient checkpointing
-  docs(data): add Parquet data loader example
-  perf(inference): add KV cache INT8 quantisation
-```
+4. **Format your code:**
+   ```bash
+   make format
+   ```
 
 ### PR Description Template
 
 ```markdown
 ## Summary
-[1-2 sentences describing the change]
+[One sentence describing the change]
 
 ## Motivation
-[Why this change is needed]
+[Why this change is valuable]
 
-## Implementation
-[Key design decisions and code structure]
+## Changes
+- [Bullet list of specific changes]
 
 ## Testing
-[How the change was tested]
-
-## Performance Impact
-[If applicable: speed, memory, quality metrics]
+- [x] Smoke test passes
+- [x] [Any additional tests]
+- [ ] No regression on existing functionality
 
 ## Documentation
-[Links to updated docs]
-
-## Related Issues
-[Closes #123, #456]
+- [x] Updated relevant docs
+- [ ] Added new docs for new features
 ```
 
 ---
 
 ## Testing
 
-### Smoke Test (30 seconds)
+### Smoke Test
+
+The primary test. Must always pass:
 
 ```bash
 python scripts/train.py --config configs/test_config.yaml
 ```
 
-This is the **minimum bar** — every PR must pass the smoke test.
+### Unit Tests
 
-### Unit Tests (coming soon)
-
-We aim to add unit tests for:
+Limited but growing. Run with:
 
 ```bash
-# Core components
-pytest tests/test_model.py -v
-pytest tests/test_attention.py -v
-pytest tests/test_tokenizer.py -v
-pytest tests/test_dataset.py -v
-pytest tests/test_trainer.py -v
+python -m pytest tests/ -v
 ```
 
-### Manual Testing
+**Writing tests:**
 
-For architecture changes, verify:
+```python
+# tests/test_attention.py
+import torch
+from src.model import GroupedQueryAttention
 
-1. **Parameter count is as expected** — `model_summary(model)` should match the config
-2. **Loss decreases** — run 100+ steps and verify loss trend
-3. **Output is coherent** — generate text and verify basic quality
-4. **No NaN/Inf** — check loss values throughout training
+def test_gqa_output_shape():
+    config = ReasoningLLMConfig(hidden_size=128, num_attention_heads=8, num_key_value_heads=2)
+    gqa = GroupedQueryAttention(config)
+    x = torch.randn(1, 64, 128)  # batch=1, seq=64, hidden=128
+    output = gqa(x)
+    assert output.shape == (1, 64, 128)
+```
 
 ---
 
 ## Documentation Standards
 
-### Code Docstrings
+All documentation follows these conventions:
 
-All public classes and methods should have Google-style docstrings:
-
-```python
-def generate_text(
-    model,
-    tokenizer,
-    prompt: str,
-    max_length: int = 200,
-    temperature: float = 0.7,
-) -> List[str]:
-    """
-    Generate text using the model.
-
-    Args:
-        model: Trained model instance
-        tokenizer: Tokenizer for encoding/decoding
-        prompt: Input text to continue from
-        max_length: Maximum tokens to generate
-        temperature: Sampling temperature (0 = greedy)
-
-    Returns:
-        List of generated text strings
-
-    Raises:
-        ValueError: If model is not in eval mode
-    """
-```
-
-### Documentation Files
-
-Each `.md` file should have:
-
-- **Table of Contents** at the top
-- **Code examples** that can be copied and run
-- **Configuration reference** for YAML settings
-- **Troubleshooting section** for common issues
-
-### README Updates
-
-If your PR adds a feature, update the README:
-- Add to the feature list
-- Add to the table of contents
-- Add a brief description in the relevant section
+1. **Start with a one-sentence description** — what the document is about
+2. **Include a table of contents** for documents >200 lines
+3. **Use code blocks with language tags** for all code examples
+4. **Use tables** for parameter references and comparisons
+5. **Include troubleshooting sections** for practical guides
+6. **Link to related docs** at the bottom (see See Also sections)
 
 ---
 
-*The architecture is open source. The community drives it forward. Everyone benefits.*
+## See Also
+- [Architecture Overview](../ARCHITECTURE.md) — understand the codebase before contributing
+- [Quickstart](../QUICKSTART.md) — set up the development environment
+- [Training Guide](TRAINING_GUIDE.md) — understand training contributions
+- [Open Source Guide](../OPEN_SOURCE.md) — licensing and community guidelines

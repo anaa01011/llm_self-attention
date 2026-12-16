@@ -449,4 +449,8 @@ For small reasoning datasets, augment by:
 
 ---
 
-*See [`TRAINING_GUIDE.md`](TRAINING_GUIDE.md) for how the data pipeline connects to the training loop.*
+## See Also
+- [Training Guide](TRAINING_GUIDE.md) — how datasets connect to the training loop
+- [Tokenization](TOKENIZATION.md) — how the tokenizer prepares data for the pipeline
+- [Architecture Overview](../ARCHITECTURE.md) — model architecture that consumes the data
+- [Quickstart](../QUICKSTART.md) — end-to-end data preparation example

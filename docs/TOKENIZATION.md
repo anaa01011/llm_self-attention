@@ -206,38 +206,25 @@ Sample encodings:
 | `<pad>` | 0 | Padding — fills sequences to equal length in batches |
 | `<unk>` | 1 | Unknown — replaces characters not in vocabulary |
 | `<s>` | 2 | Start of sequence — marks the beginning of text |
-| `</s>` | 3 | End of sequence — stops generation; marks text boundaries |
-
-These are the standard HuggingFace special tokens, following the SentencePiece convention.
+| `</s>` | 3 | End of sequence — stops generation; marks document boundaries |
 
 ### Reasoning Tokens
 
-| Token | ID | Visual | Purpose |
-|-------|----|--------|---------|
-| ` thinking` | 4 | `[THINK]` | Begins the chain-of-thought reasoning section |
-| ` response` | 5 | `[RESP]` | Ends reasoning, begins the final answer |
-| `<step>` | 6 | `[STEP]` | Separator between individual reasoning steps |
-| `<conclusion>` | 7 | `[CONC]` | Wraps the final extracted answer |
+These are added to the SentencePiece vocabulary **after** training (via `add_tokens()`):
 
-**How they work in practice:**
+| Token | ID | Purpose |
+|-------|----|---------|
+| ` thinking` | 4 | Begin chain-of-thought reasoning |
+| ` response` | 5 | End reasoning / begin final answer |
+| `<step>` | 6 | Reasoning step delimiter |
+| `<conclusion>` | 7 | Final answer wrapper |
 
-```
-Input to model:
-<s>If a train travels at 60 mph for 2.5 hours, how far does it travel?
- thinkingTo find distance, I use the formula: distance = speed × time.
-<step>Speed = 60 mph, time = 2.5 hours.
-<step>Distance = 60 × 2.5 = 150 miles.
- response
-<conclusion>150 miles</conclusion></s>
-
-Token IDs:
-[2, 42, 187, ..., 4, 156, 231, ..., 6, 231, 401, ..., 5, 7, 42, ..., 3]
-```
+**Token ID reservation:** IDs 0–7 are reserved for special tokens. The SentencePiece model's vocabulary starts at ID 8. So ID 0–7 never appear in the core subword vocabulary.
 
 **Why these tokens matter:**
-- They teach the model to **separate reasoning from answering**
-- The `<conclusion>` tag makes answers **programmatically extractable**
-- At inference, you can prompt with " thinking" to trigger structured reasoning
+- They provide **structural cues** that the model can learn to use during training
+- They make answers **parseable** — you can extract `<conclusion>...</conclusion>` from output
+- They support the **expert iteration** loop — the model can self-evaluate by checking its own conclusions
 
 ---
 
@@ -245,38 +232,36 @@ Token IDs:
 
 ### ReasoningLLMTokenizer
 
-**File:** `src/tokenizer/tokenizer.py` → `ReasoningLLMTokenizer`
-
-A full HuggingFace-compatible tokenizer that wraps the SentencePiece model:
+The `ReasoningLLMTokenizer` wraps SentencePiece into a HuggingFace-compatible interface:
 
 ```python
-class ReasoningLLMTokenizer(PreTrainedTokenizer):
-    vocab_files_names = {"vocab_file": "tokenizer.model"}
-    model_input_names = ["input_ids", "attention_mask"]
+from src.tokenizer import load_tokenizer
+
+tokenizer = load_tokenizer("tokenizer/tokenizer.model")
+
+# Standard HuggingFace API
+tokens = tokenizer.encode("Hello world")        # → [8, 187, 903, 5]
+text = tokenizer.decode([8, 187, 903, 5])       # → "Hello world"
+encoded = tokenizer("Hello world", return_tensors="pt")
 ```
 
-**Why a custom wrapper instead of using SentencePiece directly?**
-
-| Feature | SentencePiece (raw) | ReasoningLLMTokenizer |
-|---------|-------------------|----------------------|
-| HuggingFace `from_pretrained` | ❌ | ✅ |
-| AutoModelForCausalLM integration | ❌ | ✅ |
-| `__call__` method (encode) | ❌ (`sp.encode`) | ✅ |
-| Batch encoding + padding | ❌ Manual | ✅ `tokenizer(prompts, padding=True)` |
-| Save/load pipeline | ❌ Manual | ✅ `save_pretrained` / `from_pretrained` |
-| Special token management | ❌ | ✅ |
+The wrapper handles:
+- Adding `<s>` (BOS) and `</s>` (EOS) tokens automatically
+- Padding to a maximum length (with `<pad>` tokens)
+- Truncation of overlong sequences
+- Conversion between token IDs and text
+- Batch encoding (multiple texts at once)
 
 ### Saving & Loading
 
 ```python
-# Save
-tokenizer.save_pretrained("tokenizer/")
+# Save tokenizer
+tokenizer.save_pretrained("my_tokenizer_dir/")
+# Creates: tokenizer.model, tokenizer_config.json, special_tokens_map.json
 
-# Load
+# Load tokenizer
 from src.tokenizer import load_tokenizer
-tokenizer = load_tokenizer("tokenizer/tokenizer.model")
-# Or via HuggingFace:
-tokenizer = ReasoningLLMTokenizer.from_pretrained("tokenizer/")
+tokenizer = load_tokenizer("my_tokenizer_dir/tokenizer.model")
 ```
 
 ---
@@ -286,63 +271,43 @@ tokenizer = ReasoningLLMTokenizer.from_pretrained("tokenizer/")
 ### Basic Tokenization
 
 ```python
-from src.tokenizer import load_tokenizer
+# Encode: text → IDs
+ids = tokenizer.encode("The capital of France is Paris.")
+# → [8, 42, 187, 903, 5, 1234, 567, 89, 5]
 
-tokenizer = load_tokenizer("tokenizer/tokenizer.model")
-
-# Encode
-text = "Hello, world!"
-tokens = tokenizer(text)
-# Returns: {'input_ids': [42, 17, 903, 5], 'attention_mask': [1, 1, 1, 1]}
-
-# Encode with PyTorch tensors
-tokens = tokenizer(text, return_tensors="pt")
-# input_ids: torch.tensor([[42, 17, 903, 5]])
-
-# Decode
-tokenizer.decode([42, 17, 903, 5])  # "Hello, world!"
-
-# Decode with special tokens
-tokenizer.decode([2, 42, 17, 903, 5, 3], skip_special_tokens=True)
-# "Hello, world!"  (<s> and </s> removed)
+# Decode: IDs → text
+text = tokenizer.decode(ids)
+# → "The capital of France is Paris."
 ```
 
 ### Batch Tokenization
 
 ```python
-prompts = [
-    "What is 2+2?",
-    "Explain gravity.",
-    "Write a poem.",
+# Encode multiple texts at once (with padding)
+texts = [
+    "Short text.",
+    "This is a much longer piece of text that needs padding."
 ]
-
-# Batch encode with padding
-batch = tokenizer(
-    prompts,
-    padding=True,           # Pad to longest sequence
-    truncation=True,        # Truncate to max_length
-    max_length=512,         # Maximum sequence length
-    return_tensors="pt",    # Return PyTorch tensors
+encoded = tokenizer(
+    texts,
+    padding=True,
+    truncation=True,
+    max_length=128,
+    return_tensors="pt"
 )
 
-print(batch["input_ids"].shape)     # (3, max_length_in_batch)
-print(batch["attention_mask"].shape) # (3, max_length_in_batch)
+# encoded["input_ids"].shape      → torch.Size([2, 128])
+# encoded["attention_mask"].shape → torch.Size([2, 128])
 ```
 
 ### Decoding
 
 ```python
-# Basic decode
-tokenizer.decode(token_ids)
-
 # Skip special tokens (clean output)
-tokenizer.decode(token_ids, skip_special_tokens=True)
+clean_text = tokenizer.decode(ids, skip_special_tokens=True)
 
-# Clean up spaces (SentencePiece adds leading spaces)
-tokenizer.decode(token_ids, clean_up_tokenization_spaces=True)
-
-# Decode batch
-tokenizer.batch_decode(batch["input_ids"], skip_special_tokens=True)
+# Keep special tokens (for debugging)
+full_text = tokenizer.decode(ids, skip_special_tokens=False)
 ```
 
 ---
@@ -351,52 +316,36 @@ tokenizer.batch_decode(batch["input_ids"], skip_special_tokens=True)
 
 ### Vocabulary Size Considerations
 
-| Vocab Size | Parameters (embedding) | Training Data Needed | Best For |
-|-----------|----------------------|---------------------|----------|
-| **8,000** | 768 × 8k = 6.1M | ~50 MB text | English-only, small models |
-| **16,000** | 768 × 16k = 12.3M | ~100 MB text | Default — good balance |
-| **32,000** | 768 × 32k = 24.6M | ~500 MB text | Multilingual, code-heavy |
-| **50,000** | 768 × 50k = 38.4M | ~1 GB text | General purpose (Llama 2 size) |
+The vocabulary size directly affects model size:
 
-**Embedding parameter impact:**
-```
-Embedding params = hidden_size × vocab_size
+| Vocab Size | Embedding Params (138M model) | % of Total Params |
+|-----------|------------------------------|-------------------|
+| 8,000 | 8000 × 768 = 6.1M | 4.4% |
+| 16,000 | 16000 × 768 = 12.3M | 8.9% |
+| 32,000 | 32000 × 768 = 24.6M | 17.8% |
+| 50,000 | 50000 × 768 = 38.4M | 27.8% |
 
-16k vocab: 768 × 16000 = 12.3M params  (8.9% of 138M model)
-50k vocab: 768 × 50000 = 38.4M params  (21.8% of 176M model)
-```
+**The project uses 16,000 tokens** as a balance between coverage and model size. This is similar to Llama 3's 128k vocabulary scaled down proportionally.
 
-The embedding layer is the **largest single parameter block** in the model. A larger vocabulary improves tokenisation quality but costs proportionally more parameters.
+**Compression ratio:** The tokenizer typically compresses English text at ~4:1 (4 characters per token on average).
 
 ### Inspecting the Vocabulary
 
 ```python
+from src.tokenizer import load_tokenizer
 tokenizer = load_tokenizer("tokenizer/tokenizer.model")
 
-# Get vocab size
-print(tokenizer.vocab_size)  # 16000
-
-# Get all tokens
+# Get vocabulary as dict
 vocab = tokenizer.get_vocab()
-# Returns: {token_str: token_id, ...}
 
-# Find tokens by ID
-for i in range(20):
-    print(f"ID {i}: {tokenizer.decode([i])!r}")
+# Most common tokens
+sorted(vocab.items(), key=lambda x: x[1])[:20]
 
-# Sample output:
-# ID 0: '<pad>'
-# ID 1: '<unk>'
-# ID 2: '<s>'
-# ID 3: '</s>'
-# ID 4: '▁thinking'  (▁ = space in SentencePiece)
-# ID 5: '▁response'
-# ID 6: '<step>'
-# ID 7: '<conclusion>'
-# ID 8: '▁'
-# ID 9: 'the'
-# ID 10: '▁a'
-# ...
+# Find a token's ID
+tokenizer.token_to_id("transformer")  # → 8921
+
+# Find a token by ID
+tokenizer.id_to_token(8921)           # → "transformer"
 ```
 
 ---
@@ -405,14 +354,17 @@ for i in range(20):
 
 | Problem | Cause | Solution |
 |---------|-------|----------|
-| **Many `<unk>` tokens** | Vocab too small for the data | Increase `vocab_size` or `character_coverage` |
-| **Tokenizer very slow** | Large vocabulary on CPU | Use GPU or reduce vocab size |
-| **Generated text has no spaces** | SentencePiece leading-space convention | Use `clean_up_tokenization_spaces=True` |
-| **Special tokens not recognised** | Tokenizer not wrapped in `ReasoningLLMTokenizer` | Use `load_tokenizer()` or `ReasoningLLMTokenizer.from_pretrained()` |
-| **Tokenizer.train() hangs** | Not enough training data | Add more raw text files |
-| **"The model was not trained"** | `tokenizer.model` doesn't exist | Run `python scripts/train_tokenizer.py` first |
-| **Uneven batch after padding** | `attention_mask` not used | Always pass `attention_mask` to the model |
+| **Unknown token `<unk>` appears** | Character not in vocab | Ensure `character_coverage` is high enough (0.9995+) |
+| **Tokenizer file not found** | Wrong path | Check `tokenizer/tokenizer.model` exists |
+| **Mismatched special tokens** | Old tokenizer with new model | Re-train tokenizer or update `special_tokens_map.json` |
+| **Slow encoding** | Batch size too small | Use `padding=True` with reasonable batch size |
+| **Chinese/Japanese not tokenizing** | Pre-tokeniser stripping characters | Unigram shouldn't have this issue; check `character_coverage` |
+| **Reasoning tokens not in vocab** | Tokens not added after training | Run `tokenizer.add_tokens([...])` with reasoning tokens |
 
 ---
 
-*See [`DATASET_PIPELINE.md`](DATASET_PIPELINE.md) for how the tokenizer connects to the data pipeline.*
+## See Also
+- [Dataset Pipeline](DATASET_PIPELINE.md) — how tokenized data flows through the pipeline
+- [Training Guide](TRAINING_GUIDE.md) — tokenization in the training loop
+- [Inference Guide](INFERENCE_GUIDE.md) — tokenization during generation
+- [Architecture Overview](../ARCHITECTURE.md) — how embeddings use the vocabulary

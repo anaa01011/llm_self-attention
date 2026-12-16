@@ -656,4 +656,9 @@ Error uploading to HuggingFace Hub: Authentication failed
 
 ---
 
-*See [`EXPERT_ITERATION_READY.md`](EXPERT_ITERATION_READY.md) for details on the self-improving training loop.*
+## See Also
+- [Dataset Pipeline](DATASET_PIPELINE.md) — preparing data for training
+- [Inference Guide](INFERENCE_GUIDE.md) — using trained models for generation
+- [Expert Iteration](../EXPERT_ITERATION_READY.md) — self-improving training loop
+- [Scaling Guide](../SCALING_GUIDE.md) — training larger model variants
+- [Architecture Overview](../ARCHITECTURE.md) — model architecture reference
