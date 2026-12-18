@@ -1,0 +1,43 @@
+# Keep the build context small and free of secrets.
+.git
+.github
+.gitignore
+.dockerignore
+
+# Python caches and virtualenvs
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+.venv
+venv
+env
+
+# Secrets and local state — never bake these into an image
+.env
+.env.*
+backend/.secret_key
+backend/*.db
+backend/*.db-journal
+
+# Model weights and training artefacts (not needed to serve auth)
+checkpoints
+logs
+runs
+wandb
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.safetensors
+
+# Tests and docs are not required at runtime
+backend/tests
+*.md
+docs
+
+# Editor noise
+.vscode
+.idea
+.DS_Store

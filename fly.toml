@@ -1,0 +1,46 @@
+# Fly.io config — deploy the auth API close to users.
+#
+#   fly launch --no-deploy --copy-config
+#   fly secrets set AUTH_SECRET_KEY="$(python -c 'import secrets;print(secrets.token_urlsafe(48))')"
+#   fly postgres create --name drl-auth-db
+#   fly postgres attach drl-auth-db          # sets DATABASE_URL
+#   fly secrets set AUTH_DATABASE_URL="$DATABASE_URL"
+#   fly deploy
+#
+# The app scales to zero when idle, so a demo costs almost nothing.
+
+app = "drl-auth-api"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8000"
+  WEB_CONCURRENCY = "2"
+  AUTH_COOKIE_SECURE = "1"
+  AUTH_CORS_ORIGINS = "https://preview.dunemachines.com"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 200
+    hard_limit = 250
+
+[[http_service.checks]]
+  interval = "30s"
+  timeout = "5s"
+  grace_period = "15s"
+  method = "GET"
+  path = "/api/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

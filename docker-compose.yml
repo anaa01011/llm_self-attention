@@ -1,0 +1,51 @@
+# One-command production stack: Postgres + the auth API.
+#
+#   cp backend/.env.example .env      # then fill in POSTGRES_PASSWORD + AUTH_SECRET_KEY
+#   docker compose up -d --build
+#   curl http://localhost:8000/api/health
+#
+# The API waits for Postgres to report healthy before starting, so a cold
+# `up` never races the database.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-drl}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-drl_auth}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-drl} -d ${POSTGRES_DB:-drl_auth}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # Not published to the host: only the API needs to reach the database.
+    expose:
+      - "5432"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      AUTH_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-drl}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-drl_auth}
+      AUTH_SECRET_KEY: ${AUTH_SECRET_KEY:?set AUTH_SECRET_KEY in .env}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-1}
+      AUTH_CORS_ORIGINS: ${AUTH_CORS_ORIGINS:-https://preview.dunemachines.com}
+      AUTH_TOKEN_TTL_MINUTES: ${AUTH_TOKEN_TTL_MINUTES:-10080}
+      AUTH_MAX_ATTEMPTS: ${AUTH_MAX_ATTEMPTS:-8}
+      AUTH_ATTEMPT_WINDOW: ${AUTH_ATTEMPT_WINDOW:-300}
+      PORT: "8000"
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+volumes:
+  db_data:
