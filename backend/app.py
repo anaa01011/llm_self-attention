@@ -34,7 +34,13 @@ from .config import SITE_DIR, settings
 from .database import get_db, init_db
 from .models import User
 from .schemas import AuthResponse, LoginRequest, MessageResponse, SignupRequest, UserResponse
-from .security import create_access_token, decode_access_token, hash_password, verify_password
+from .security import (
+    create_access_token,
+    decode_access_token,
+    hash_password,
+    needs_rehash,
+    verify_password,
+)
 
 logger = logging.getLogger("drl.auth")
 
@@ -246,6 +252,11 @@ def login(
 
     _limiter.reset(key)
     user.last_login_at = datetime.now(timezone.utc)
+    # Transparent upgrade: a legacy bcrypt hash (or an Argon2 hash with weaker
+    # parameters) is re-hashed with the current Argon2id policy on successful
+    # login. The plaintext is available here, so no password reset is needed.
+    if needs_rehash(user.password_hash):
+        user.password_hash = hash_password(payload.password)
     db.commit()
     db.refresh(user)
 

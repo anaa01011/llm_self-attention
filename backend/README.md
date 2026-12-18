@@ -46,8 +46,14 @@ curl -X POST http://127.0.0.1:8000/api/auth/signup \
 
 ## Security notes
 
-- **Passwords** are hashed with **bcrypt** (cost 12). Plaintext is never stored
-  or logged; `password_hash` is excluded from every response schema.
+- **Passwords** are hashed with **Argon2id** (`t=3`, `m=64 MiB`, `p=4`,
+  `hash_len=32`). Argon2id is memory-hard, so GPU/ASIC cracking is far more
+  expensive than against bcrypt. Plaintext is never stored or logged;
+  `password_hash` is excluded from every response schema.
+- **Legacy bcrypt hashes still verify.** Existing accounts are not locked out:
+  a bcrypt hash is accepted at login and **transparently re-hashed to Argon2id**
+  on the next successful sign-in (see `needs_rehash`). A *failed* login never
+  rewrites the stored hash.
 - **Sessions** are signed **JWT** (HS256, 7-day default). The token is returned
   in the body *and* set as an `HttpOnly`, `SameSite=Lax` cookie.
 - **No account enumeration:** unknown email and wrong password return the
@@ -55,8 +61,9 @@ curl -X POST http://127.0.0.1:8000/api/auth/signup \
 - **Rate limiting:** a sliding window (default 8 attempts / 5 min per
   email+IP) guards signup and login, returning `429`.
 - **Input validation:** email format, 8–72 char passwords requiring a letter and
-  a digit, and a character whitelist on names. The 72-char cap matches bcrypt's
-  truncation limit.
+  a digit, and a character whitelist on names. The 72-char cap is retained for
+  backwards compatibility with legacy bcrypt accounts (bcrypt truncates at 72
+  bytes); Argon2id itself has no such limit.
 - **Race safety:** a concurrent duplicate signup is caught via `IntegrityError`
   and returned as `409`, not a 500.
 
