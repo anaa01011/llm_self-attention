@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecture — Deep Reasoning LLM</title>
+<meta name="description" content="Inside the transformer: Grouped Query Attention, Rotary Position Embeddings, SwiGLU, RMSNorm — every component of the Deep Reasoning LLM explained.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="skeleton" aria-hidden="true">
+  <div class="sk sk-logo"></div>
+  <div class="sk sk-bar"></div>
+  <div class="sk sk-line"></div>
+  <div class="sk sk-line w2"></div>
+  <div class="sk sk-cards"><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div></div>
+  <div class="sk sk-line w3"></div>
+  <div class="sk sk-line"></div>
+</div>
+<header class="masthead">
+  <a class="brand" href="index.html">Deep Reasoning <span>LLM</span></a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="architecture.html" class="active">Architecture</a>
+    <a href="attention.html">Attention</a>
+    <a href="expert-iteration.html">Expert Iteration</a>
+    <a href="scaling.html">Scaling</a>
+    <a href="performance.html">Performance</a>
+    <a href="roadmap.html">Roadmap</a>
+    <a href="docs.html">Docs</a>
+    <a href="login.html">Sign in</a>
+    <a class="gh" href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a>
+    <button class="theme-toggle" aria-label="Toggle dark mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="progress"></div>
+<main>
+<section class="page-hero reveal">
+  <div class="crumb"><a href="index.html">Home</a> / Architecture</div>
+  <div class="kicker">The blueprint</div>
+  <h1>Architecture, explained</h1>
+  <p class="lede">A decoder-only transformer built from scratch — no framework magic. Every component was chosen for a reason: Grouped Query Attention for memory, RoPE for position, SwiGLU for expressivity, RMSNorm for stability.</p>
+</section>
+<section class="wrap prose reveal">
+  <div class="stat-row">
+    <div class="stat-box"><div class="n">32</div><div class="l">Query heads</div></div>
+    <div class="stat-box"><div class="n">8</div><div class="l">KV heads (GQA)</div></div>
+    <div class="stat-box"><div class="n">64</div><div class="l">Head dimension</div></div>
+    <div class="stat-box"><div class="n">16,384</div><div class="l">Unigram vocab</div></div>
+  </div>
+  <h2>The block, end to end</h2>
+  <p>Each layer follows the pre-norm recipe that modern LLMs converged on: normalize first, then attention, then a residual add; normalize again, then the MLP, then another residual. The residual stream is never touched by a nonlinearity — it is a clean highway from embeddings to logits.</p>
+  <div class="diagram"><span class="hl">tokens</span> → embedding → [ RMSNorm → GQA attention → + ] → [ RMSNorm → SwiGLU MLP → + ] × N layers → RMSNorm → linear → <span class="hl">logits</span></div>
+  <h3>Why pre-norm</h3>
+  <p>Post-norm transformers (the original 2017 design) need learning-rate warmup tricks to stay stable at depth. Pre-norm keeps the residual path clean, so gradients flow unimpeded — the model trains reliably without warmup gymnastics.</p>
+  <h2>RMSNorm, not LayerNorm</h2>
+  <p>LayerNorm subtracts the mean and divides by standard deviation. RMSNorm skips the mean-centering and scales only by the root-mean-square. It is cheaper, has fewer parameters, and in practice matches or beats LayerNorm for LLMs — which is why LLaMA, Mistral, and this model all use it.</p>
+  <h2>SwiGLU: the gated MLP</h2>
+  <p>The feed-forward block is not a plain two-layer MLP. SwiGLU runs two parallel projections and multiplies one by the SiLU-activated other:</p>
+  <pre><code>down( silu( gate(x) ) * up(x) )   # 768 → 2048 → 768 in the base config</code></pre>
+  <p>The gate lets the network decide <em>which</em> features pass through, not just how far to stretch them. Empirically it buys better loss per parameter than GELU or ReLU MLPs at the same budget.</p>
+  <h2>RoPE: position without parameters</h2>
+  <p>Rotary Position Embedding encodes position by <em>rotating</em> each head's query/key pairs by an angle proportional to token distance. No learned position table, no additive bias — relative position falls out of the dot product automatically, and the model extrapolates to sequences longer than it trained on far better than with learned embeddings.</p>
+  <h2>Where the parameters live</h2>
+  <table class="spec-table">
+    <tr><th>Component</th><th>Shape (base config)</th><th>Role</th></tr>
+    <tr><td>Embedding</td><td>16,384 × 768</td><td>Unigram tokens → vectors</td></tr>
+    <tr><td>Q projection</td><td>768 × 768</td><td>32 heads × 64 dims</td></tr>
+    <tr><td>K, V projections</td><td>768 × 512 each</td><td>8 KV heads × 64 dims (GQA 3:1)</td></tr>
+    <tr><td>Output proj</td><td>768 × 768</td><td>Merge heads back</td></tr>
+    <tr><td>SwiGLU</td><td>768→2048, 768→2048, 2048→768</td><td>Gated feed-forward</td></tr>
+    <tr><td>LM head</td><td>768 × 16,384</td><td>Hidden → vocab logits</td></tr>
+  </table>
+  <p>The KV projections are a third the size of the Q projection — that asymmetry <em>is</em> Grouped Query Attention, and it cuts attention memory by 66% at a cost of just +0.01 loss.</p>
+  <div class="next-links">
+    <a class="next-card" href="attention.html"><div class="t">Attention, deeply →</div><div class="d">GQA + Flash Attention: how the 3:1 grouping works</div></a>
+    <a class="next-card" href="expert-iteration.html"><div class="t">Expert iteration →</div><div class="d">The self-improving training loop</div></a>
+    <a class="next-card" href="docs.html"><div class="t">Full docs →</div><div class="d">Every document in the repo</div></a>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap foot-grid">
+    <div><div class="f-brand">Deep Reasoning <span>LLM</span></div><p class="f-note">A from-scratch transformer. MIT licensed.</p></div>
+    <div class="f-links"><a href="index.html">Home</a><a href="docs.html">Docs</a>
+    <a href="login.html">Sign in</a><a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+</footer>
+<script>
+(function(){
+  var t=localStorage.getItem('theme');
+  if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+  document.documentElement.setAttribute('data-theme',t);
+  var btn=document.querySelector('.theme-toggle');
+  if(btn){btn.addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-theme');
+    var next=cur==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',next);
+    localStorage.setItem('theme',next);
+  });}
+  window.addEventListener('load',function(){
+    var sk=document.getElementById('skeleton');
+    if(sk){setTimeout(function(){sk.classList.add('done');},450);}
+  });
+  setTimeout(function(){var sk=document.getElementById('skeleton');if(sk){sk.classList.add('done');}},2500);
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+  setTimeout(function(){document.querySelectorAll('.reveal:not(.in)').forEach(function(el){el.classList.add('in');});},1200);
+})();
+</script>
+</body>
+</html>

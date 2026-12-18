@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scaling — Deep Reasoning LLM</title>
+<meta name="description" content="From 138M to 2.7B: the preset ladder, what fits on an RTX 4090, and the training economics of each rung.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="skeleton" aria-hidden="true">
+  <div class="sk sk-logo"></div>
+  <div class="sk sk-bar"></div>
+  <div class="sk sk-line"></div>
+  <div class="sk sk-line w2"></div>
+  <div class="sk sk-cards"><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div></div>
+  <div class="sk sk-line w3"></div>
+  <div class="sk sk-line"></div>
+</div>
+<header class="masthead">
+  <a class="brand" href="index.html">Deep Reasoning <span>LLM</span></a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="attention.html">Attention</a>
+    <a href="expert-iteration.html">Expert Iteration</a>
+    <a href="scaling.html" class="active">Scaling</a>
+    <a href="performance.html">Performance</a>
+    <a href="roadmap.html">Roadmap</a>
+    <a href="docs.html">Docs</a>
+    <a href="login.html">Sign in</a>
+    <a class="gh" href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a>
+    <button class="theme-toggle" aria-label="Toggle dark mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="progress"></div>
+<main>
+<section class="page-hero reveal">
+  <div class="crumb"><a href="index.html">Home</a> / Scaling</div>
+  <div class="kicker">The preset ladder</div>
+  <h1>Scaling, 138M → 2.7B</h1>
+  <p class="lede">One codebase, five rungs. Each preset is a tested configuration — layer counts, head counts, sequence lengths — with known training times on a single RTX 4090. Start small, verify the pipeline, climb.</p>
+</section>
+<section class="wrap prose reveal">
+  <h2>The presets</h2>
+  <table class="spec-table">
+    <tr><th>Preset</th><th>Params</th><th>Layers</th><th>Heads (Q/KV)</th><th>Seq len</th><th>RTX 4090 train time</th></tr>
+    <tr><td>Nano</td><td>138M</td><td>12</td><td>12 / 4</td><td>1024</td><td>~hours</td></tr>
+    <tr><td>Micro</td><td>~350M</td><td>18</td><td>24 / 8</td><td>2048</td><td>~1 day</td></tr>
+    <tr><td>Base</td><td>~760M</td><td>24</td><td>32 / 8</td><td>2048</td><td>~2–3 days</td></tr>
+    <tr><td>Large</td><td>~1.5B</td><td>28</td><td>32 / 8</td><td>4096</td><td>~1 week</td></tr>
+    <tr><td>XL</td><td>2.7B</td><td>32</td><td>32 / 8</td><td>4096</td><td>~2–3 weeks</td></tr>
+  </table>
+  <p class="prose-note" style="font-family:Inter,sans-serif;font-size:.78rem;color:var(--ink-soft);margin-top:-.6em">Times are approximate, from the repo's scaling guide; exact figures depend on dataset size and batch config. Verify against SCALING_GUIDE.md before planning a run.</p>
+  <h2>How to climb the ladder</h2>
+  <ol>
+    <li><strong>Nano first, always.</strong> The 138M preset trains in hours and exists to validate the <em>pipeline</em> — data, tokenization, checkpointing, eval — not the model. If Nano's loss curve looks wrong, XL's would have been wrong too, three weeks later.</li>
+    <li><strong>Double, then check.</strong> Each rung roughly doubles parameters. Confirm the previous rung's loss is scaling as expected before spending the next rung's GPU-weeks.</li>
+    <li><strong>XL is the destination.</strong> 2.7B on a 4090 is only possible because of the memory work: GQA's 66% KV-cache cut plus Flash Attention's O(N) attention. Without those, this rung needs datacenter hardware.</li>
+  </ol>
+  <h2>What scales, what doesn't</h2>
+  <table class="spec-table">
+    <tr><th>Component</th><th>Scales with size?</th><th>Note</th></tr>
+    <tr><td>Layers</td><td>Yes — 12 → 32</td><td>Depth is the main capacity lever</td></tr>
+    <tr><td>Q heads</td><td>Yes — 12 → 32</td><td>Wider attention per layer</td></tr>
+    <tr><td>KV heads</td><td>Barely — 4 → 8</td><td>GQA keeps the cache small at every rung</td></tr>
+    <tr><td>Vocab</td><td>Fixed — 16,384</td><td>Unigram tokenizer stays constant</td></tr>
+    <tr><td>Head dim</td><td>Fixed — 64</td><td>Per-head width is stable across rungs</td></tr>
+  </table>
+  <h2>Why a 16K unigram vocab</h2>
+  <p>Most LLMs use 32K–128K BPE tokens. This model uses 16,384 <em>unigrams</em> — whole words, no subword merges. Sequences get longer for the same text, but every token is a real word: the model's attention over "words" is semantically clean, and the small embedding table leaves more parameters for the layers.</p>
+  <div class="next-links">
+    <a class="next-card" href="performance.html"><div class="t">Performance →</div><div class="d">What the Base rung achieved</div></a>
+    <a class="next-card" href="architecture.html"><div class="t">← Architecture</div><div class="d">The block that scales</div></a>
+    <a class="next-card" href="docs.html"><div class="t">SCALING_GUIDE.md →</div><div class="d">Full details in the docs</div></a>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap foot-grid">
+    <div><div class="f-brand">Deep Reasoning <span>LLM</span></div><p class="f-note">A from-scratch transformer. MIT licensed.</p></div>
+    <div class="f-links"><a href="index.html">Home</a><a href="docs.html">Docs</a>
+    <a href="login.html">Sign in</a><a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+</footer>
+<script>
+(function(){
+  var t=localStorage.getItem('theme');
+  if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+  document.documentElement.setAttribute('data-theme',t);
+  var btn=document.querySelector('.theme-toggle');
+  if(btn){btn.addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-theme');
+    var next=cur==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',next);
+    localStorage.setItem('theme',next);
+  });}
+  window.addEventListener('load',function(){
+    var sk=document.getElementById('skeleton');
+    if(sk){setTimeout(function(){sk.classList.add('done');},450);}
+  });
+  setTimeout(function(){var sk=document.getElementById('skeleton');if(sk){sk.classList.add('done');}},2500);
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+  setTimeout(function(){document.querySelectorAll('.reveal:not(.in)').forEach(function(el){el.classList.add('in');});},1200);
+})();
+</script>
+</body>
+</html>

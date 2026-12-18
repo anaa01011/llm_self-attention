@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attention — Deep Reasoning LLM</title>
+<meta name="description" content="Grouped Query Attention and Flash Attention: how the 3:1 head grouping cuts memory 66% for +0.01 loss, and why kernels matter more than math.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="skeleton" aria-hidden="true">
+  <div class="sk sk-logo"></div>
+  <div class="sk sk-bar"></div>
+  <div class="sk sk-line"></div>
+  <div class="sk sk-line w2"></div>
+  <div class="sk sk-cards"><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div></div>
+  <div class="sk sk-line w3"></div>
+  <div class="sk sk-line"></div>
+</div>
+<header class="masthead">
+  <a class="brand" href="index.html">Deep Reasoning <span>LLM</span></a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="attention.html" class="active">Attention</a>
+    <a href="expert-iteration.html">Expert Iteration</a>
+    <a href="scaling.html">Scaling</a>
+    <a href="performance.html">Performance</a>
+    <a href="roadmap.html">Roadmap</a>
+    <a href="docs.html">Docs</a>
+    <a href="login.html">Sign in</a>
+    <a class="gh" href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a>
+    <button class="theme-toggle" aria-label="Toggle dark mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="progress"></div>
+<main>
+<section class="page-hero reveal">
+  <div class="crumb"><a href="index.html">Home</a> / Attention</div>
+  <div class="kicker">The core mechanism</div>
+  <h1>Attention, deeply</h1>
+  <p class="lede">Two upgrades define this model's attention: Grouped Query Attention shrinks the KV cache, and Flash Attention changes how the math is executed. Together they buy 66% memory savings and faster training at almost no quality cost.</p>
+</section>
+<section class="wrap prose reveal">
+  <div class="stat-row">
+    <div class="stat-box"><div class="n">3:1</div><div class="l">Q : KV head ratio</div></div>
+    <div class="stat-box"><div class="n">−66%</div><div class="l">Attention memory</div></div>
+    <div class="stat-box"><div class="n">+0.01</div><div class="l">Loss cost</div></div>
+    <div class="stat-box"><div class="n">32 / 8</div><div class="l">Q heads / KV heads</div></div>
+  </div>
+  <h2>The KV cache problem</h2>
+  <p>Standard multi-head attention stores a key and value vector for every head at every position. During generation, that cache grows linearly with sequence length and head count — at long contexts it dominates GPU memory, not the weights.</p>
+  <h2>Grouped Query Attention (GQA)</h2>
+  <p>GQA's idea is simple: let several query heads <em>share</em> each key/value head. This model groups 32 query heads onto 8 KV heads — a 3:1 ratio. The KV cache shrinks by the same factor, 66%, because only 8 K/V pairs are stored per position instead of 32.</p>
+  <div class="diagram">Q heads:   <span class="hl">q0 q1 q2 q3</span>  <span class="hl">q4 q5 q6 q7</span>  ...  <span class="hl">q28 q29 q30 q31</span>
+              \  |  |  /     \  |  |  /          \  |  |  /
+KV heads:        k0,v0          k1,v1       ...       k7,v7
+(4 query heads share each KV head — 32:8 = 3:1 after the first group)</div>
+  <p>The measured trade is remarkable: <strong>+0.01 loss</strong> for <strong>66% less attention memory</strong>. Quality is essentially untouched; capacity per GB of VRAM roughly triples.</p>
+  <h3>Why not Multi-Query Attention?</h3>
+  <p>MQA is the extreme case — one shared KV head for all queries. It compresses hardest but measurably degrades quality. GQA sits at the sweet spot: most of the memory win, almost none of the quality loss. That is why LLaMA-2 70B and Mistral adopted it, and why this model did too.</p>
+  <h2>Flash Attention: same math, different machine</h2>
+  <p>Flash Attention does not change the attention formula — it changes how it executes. Naive attention materializes the full N×N score matrix in GPU memory. Flash Attention tiles the computation: it loads small blocks of Q, K, V into fast on-chip SRAM, computes partial softmax statistics on the fly, and never writes the big matrix to HBM at all.</p>
+  <ul>
+    <li><strong>Memory:</strong> O(N²) → O(N) — the score matrix never exists in full.</li>
+    <li><strong>Speed:</strong> fewer HBM round-trips; attention becomes compute-bound instead of memory-bound.</li>
+    <li><strong>Exactness:</strong> it is not an approximation — the result is bit-for-bit the same attention, computed smarter.</li>
+  </ul>
+  <h2>What this buys in practice</h2>
+  <table class="spec-table">
+    <tr><th>Upgrade</th><th>Memory</th><th>Speed</th><th>Quality</th></tr>
+    <tr><td>GQA 3:1</td><td>−66% KV cache</td><td>~neutral</td><td>+0.01 loss</td></tr>
+    <tr><td>Flash Attention</td><td>O(N) attention</td><td>faster train + decode</td><td>identical output</td></tr>
+    <tr><td>Combined</td><td>longer contexts per GPU</td><td>410 tok/s FP16 decode</td><td>~unchanged</td></tr>
+  </table>
+  <p>The compounding effect: with 66% less KV cache and O(N) attention memory, the same RTX 4090 trains sequences that would otherwise not fit — which is what makes the 2.7B preset trainable on consumer hardware at all.</p>
+  <div class="next-links">
+    <a class="next-card" href="architecture.html"><div class="t">← Architecture</div><div class="d">The full block, end to end</div></a>
+    <a class="next-card" href="performance.html"><div class="t">Performance →</div><div class="d">Benchmarks: loss, perplexity, throughput</div></a>
+    <a class="next-card" href="scaling.html"><div class="t">Scaling →</div><div class="d">138M → 2.7B presets</div></a>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap foot-grid">
+    <div><div class="f-brand">Deep Reasoning <span>LLM</span></div><p class="f-note">A from-scratch transformer. MIT licensed.</p></div>
+    <div class="f-links"><a href="index.html">Home</a><a href="docs.html">Docs</a>
+    <a href="login.html">Sign in</a><a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+</footer>
+<script>
+(function(){
+  var t=localStorage.getItem('theme');
+  if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+  document.documentElement.setAttribute('data-theme',t);
+  var btn=document.querySelector('.theme-toggle');
+  if(btn){btn.addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-theme');
+    var next=cur==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',next);
+    localStorage.setItem('theme',next);
+  });}
+  window.addEventListener('load',function(){
+    var sk=document.getElementById('skeleton');
+    if(sk){setTimeout(function(){sk.classList.add('done');},450);}
+  });
+  setTimeout(function(){var sk=document.getElementById('skeleton');if(sk){sk.classList.add('done');}},2500);
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+  setTimeout(function(){document.querySelectorAll('.reveal:not(.in)').forEach(function(el){el.classList.add('in');});},1200);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get Started — Deep Reasoning LLM</title>
+<meta name="description" content="Install, train Nano, generate text — your first run in under an hour, on one GPU.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="skeleton" aria-hidden="true">
+  <div class="sk sk-logo"></div>
+  <div class="sk sk-bar"></div>
+  <div class="sk sk-line"></div>
+  <div class="sk sk-line w2"></div>
+  <div class="sk sk-cards"><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div></div>
+  <div class="sk sk-line w3"></div>
+  <div class="sk sk-line"></div>
+</div>
+<header class="masthead">
+  <a class="brand" href="index.html">Deep Reasoning <span>LLM</span></a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="attention.html">Attention</a>
+    <a href="expert-iteration.html">Expert Iteration</a>
+    <a href="scaling.html">Scaling</a>
+    <a href="performance.html">Performance</a>
+    <a href="roadmap.html">Roadmap</a>
+    <a href="docs.html">Docs</a>
+    <a href="login.html">Sign in</a>
+    <a class="gh" href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a>
+    <button class="theme-toggle" aria-label="Toggle dark mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="progress"></div>
+<main>
+<section class="page-hero reveal">
+  <div class="crumb"><a href="index.html">Home</a> / Get Started</div>
+  <div class="kicker">Zero to tokens</div>
+  <h1>Get started</h1>
+  <p class="lede">Clone, install, train the Nano preset, generate text. The whole pipeline runs on one consumer GPU — the Nano rung exists precisely so your first end-to-end pass takes hours, not weeks.</p>
+</section>
+<section class="wrap prose reveal">
+  <h2>1 — Clone and install</h2>
+  <pre><code>git clone https://github.com/anaa01011/llm_self-attention.git
+cd llm_self-attention
+pip install -r requirements.txt
+# or: ./install.sh</code></pre>
+  <h2>2 — Train the Nano preset</h2>
+  <p>138M parameters, 12 layers, ~hours on an RTX 4090. This rung validates your data, tokenizer, and checkpointing — not the model.</p>
+  <pre><code>python -m src.train --preset nano</code></pre>
+  <p>Watch the loss: it should fall steeply in the first few hundred steps and keep descending. If it plateaus immediately or NaNs, check TROUBLESHOOTING.md before touching anything else.</p>
+  <h2>3 — Generate</h2>
+  <pre><code>python -m src.generate --checkpoint runs/nano/latest.pt \
+  --prompt "The key insight is" --max-tokens 200</code></pre>
+  <p>Early checkpoints produce word-salad; by the end of a Nano run you should see locally coherent sentences. That's the pipeline working. Quality comes from the bigger rungs, not from longer Nano training.</p>
+  <h2>4 — Climb</h2>
+  <ol>
+    <li><strong>Micro (~350M, ~1 day)</strong> — first rung where text quality becomes genuinely readable.</li>
+    <li><strong>Base (~760M, ~2–3 days)</strong> — the reference rung: loss 1.08, perplexity 2.94, 410 tok/s decode.</li>
+    <li><strong>Large / XL</strong> — only after Base's curve matches the published benchmarks.</li>
+  </ol>
+  <h2>5 — Run the self-improvement loop</h2>
+  <p>Once a model trains cleanly, point it at the expert iteration cycle: generate candidate solutions, verify them, retrain on the survivors. See the <a href="expert-iteration.html">Expert Iteration</a> page and <code>EXPERT_ITERATION_READY.md</code> for the loop's flags and dataset layout.</p>
+  <h2>Common first-run issues</h2>
+  <table class="spec-table">
+    <tr><th>Symptom</th><th>First check</th></tr>
+    <tr><td>Loss NaNs early</td><td>Learning rate too high for the preset; drop it, or verify FP16/BF16 settings</td></tr>
+    <tr><td>CUDA OOM</td><td>Reduce batch size or sequence length; GQA + Flash Attention should already be on</td></tr>
+    <tr><td>Loss stuck ~9.7</td><td>Data pipeline issue — the model is seeing no real tokens; check tokenization</td></tr>
+    <tr><td>Slow steps</td><td>Confirm Flash Attention kernel is active, not the fallback path</td></tr>
+  </table>
+  <div class="next-links">
+    <a class="next-card" href="docs.html"><div class="t">Full docs →</div><div class="d">QUICKSTART.md, TROUBLESHOOTING.md, DEPLOYMENT.md</div></a>
+    <a class="next-card" href="scaling.html"><div class="t">Scaling →</div><div class="d">Choose your rung</div></a>
+    <a class="next-card" href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener"><div class="t">GitHub →</div><div class="d">Clone the repo</div></a>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap foot-grid">
+    <div><div class="f-brand">Deep Reasoning <span>LLM</span></div><p class="f-note">A from-scratch transformer. MIT licensed.</p></div>
+    <div class="f-links"><a href="index.html">Home</a><a href="docs.html">Docs</a>
+    <a href="login.html">Sign in</a><a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+</footer>
+<script>
+(function(){
+  var t=localStorage.getItem('theme');
+  if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+  document.documentElement.setAttribute('data-theme',t);
+  var btn=document.querySelector('.theme-toggle');
+  if(btn){btn.addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-theme');
+    var next=cur==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',next);
+    localStorage.setItem('theme',next);
+  });}
+  window.addEventListener('load',function(){
+    var sk=document.getElementById('skeleton');
+    if(sk){setTimeout(function(){sk.classList.add('done');},450);}
+  });
+  setTimeout(function(){var sk=document.getElementById('skeleton');if(sk){sk.classList.add('done');}},2500);
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+  setTimeout(function(){document.querySelectorAll('.reveal:not(.in)').forEach(function(el){el.classList.add('in');});},1200);
+})();
+</script>
+</body>
+</html>

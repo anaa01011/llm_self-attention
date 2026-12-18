@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roadmap — Deep Reasoning LLM</title>
+<meta name="description" content="Where the project goes next: the phases, the priorities, and the open problems worth GPU time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="skeleton" aria-hidden="true">
+  <div class="sk sk-logo"></div>
+  <div class="sk sk-bar"></div>
+  <div class="sk sk-line"></div>
+  <div class="sk sk-line w2"></div>
+  <div class="sk sk-cards"><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div></div>
+  <div class="sk sk-line w3"></div>
+  <div class="sk sk-line"></div>
+</div>
+<header class="masthead">
+  <a class="brand" href="index.html">Deep Reasoning <span>LLM</span></a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="attention.html">Attention</a>
+    <a href="expert-iteration.html">Expert Iteration</a>
+    <a href="scaling.html">Scaling</a>
+    <a href="performance.html">Performance</a>
+    <a href="roadmap.html" class="active">Roadmap</a>
+    <a href="docs.html">Docs</a>
+    <a href="login.html">Sign in</a>
+    <a class="gh" href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a>
+    <button class="theme-toggle" aria-label="Toggle dark mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="progress"></div>
+<main>
+<section class="page-hero reveal">
+  <div class="crumb"><a href="index.html">Home</a> / Roadmap</div>
+  <div class="kicker">What's next</div>
+  <h1>Roadmap</h1>
+  <p class="lede">The architecture works, the loop is wired, the benchmarks are logged. The open question is no longer "can it train?" — it's "how far can the self-improvement cycle push quality per GPU-hour?"</p>
+</section>
+<section class="wrap prose reveal">
+  <h2>Done</h2>
+  <ul>
+    <li>✅ From-scratch transformer: GQA, RoPE, SwiGLU, RMSNorm, Flash Attention</li>
+    <li>✅ Base rung trained: loss 9.68 → 1.08, perplexity 2.94 at 25K steps</li>
+    <li>✅ GQA upgrade validated: −66% attention memory for +0.01 loss</li>
+    <li>✅ 410 tok/s FP16 decode on a single RTX 4090</li>
+    <li>✅ Expert iteration loop wired: generate → verify → filter → retrain</li>
+    <li>✅ Scaling ladder defined: 138M → 2.7B presets with measured train times</li>
+  </ul>
+  <h2>Next up</h2>
+  <ol>
+    <li><strong>Run the expert iteration cycle end-to-end.</strong> The loop is ready; the first full generate→verify→filter→retrain cycle on the Base rung is the immediate milestone. Success metric: pass@1 rising across cycles.</li>
+    <li><strong>Climb to the Large rung.</strong> ~1.5B params, 4096 context, ~1 week on a 4090. Validates that the memory work holds at depth 28 before committing to XL.</li>
+    <li><strong>Longer context.</strong> RoPE extrapolation testing beyond the training length — the architecture should stretch; the benchmarks need to prove it.</li>
+  </ol>
+  <h2>Later</h2>
+  <ul>
+    <li><strong>XL run (2.7B).</strong> The two-to-three-week flagship run — only after Large confirms scaling behavior.</li>
+    <li><strong>Multi-cycle expert iteration.</strong> Chained self-improvement cycles, tracking filter yield and pass@k across generations of the model.</li>
+    <li><strong>Domain specialization.</strong> Pointing the loop at verifiable domains beyond math/code — anything with a checker is fair game.</li>
+  </ul>
+  <h2>The priority matrix</h2>
+  <table class="spec-table">
+    <tr><th>Initiative</th><th>Impact</th><th>Cost</th><th>Order</th></tr>
+    <tr><td>First expert iteration cycle</td><td>High — proves the thesis</td><td>Low — loop is ready</td><td>Now</td></tr>
+    <tr><td>Large rung training</td><td>Medium — scaling signal</td><td>Medium — ~1 GPU-week</td><td>Next</td></tr>
+    <tr><td>Context extrapolation tests</td><td>Medium — unlocks use cases</td><td>Low — eval only</td><td>Next</td></tr>
+    <tr><td>XL 2.7B run</td><td>High — flagship model</td><td>High — ~2–3 GPU-weeks</td><td>After Large</td></tr>
+    <tr><td>Multi-cycle self-improvement</td><td>Highest — compounding</td><td>Ongoing</td><td>Continuous</td></tr>
+  </table>
+  <blockquote>The bet this roadmap makes: verification-driven self-improvement is the cheapest path to quality on consumer hardware. Every phase tests that bet.</blockquote>
+  <div class="next-links">
+    <a class="next-card" href="expert-iteration.html"><div class="t">Expert iteration →</div><div class="d">The loop this roadmap runs</div></a>
+    <a class="next-card" href="scaling.html"><div class="t">Scaling →</div><div class="d">The rungs being climbed</div></a>
+    <a class="next-card" href="docs.html"><div class="t">ROADMAP.md →</div><div class="d">Full roadmap in the docs</div></a>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap foot-grid">
+    <div><div class="f-brand">Deep Reasoning <span>LLM</span></div><p class="f-note">A from-scratch transformer. MIT licensed.</p></div>
+    <div class="f-links"><a href="index.html">Home</a><a href="docs.html">Docs</a>
+    <a href="login.html">Sign in</a><a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+</footer>
+<script>
+(function(){
+  var t=localStorage.getItem('theme');
+  if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+  document.documentElement.setAttribute('data-theme',t);
+  var btn=document.querySelector('.theme-toggle');
+  if(btn){btn.addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-theme');
+    var next=cur==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',next);
+    localStorage.setItem('theme',next);
+  });}
+  window.addEventListener('load',function(){
+    var sk=document.getElementById('skeleton');
+    if(sk){setTimeout(function(){sk.classList.add('done');},450);}
+  });
+  setTimeout(function(){var sk=document.getElementById('skeleton');if(sk){sk.classList.add('done');}},2500);
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+  setTimeout(function(){document.querySelectorAll('.reveal:not(.in)').forEach(function(el){el.classList.add('in');});},1200);
+})();
+</script>
+</body>
+</html>

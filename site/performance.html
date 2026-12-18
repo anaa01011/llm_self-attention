@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Performance — Deep Reasoning LLM</title>
+<meta name="description" content="The numbers: loss 9.68 → 1.08, perplexity 15,987 → 2.94, 410 tok/s FP16 decode — measured, not promised.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="skeleton" aria-hidden="true">
+  <div class="sk sk-logo"></div>
+  <div class="sk sk-bar"></div>
+  <div class="sk sk-line"></div>
+  <div class="sk sk-line w2"></div>
+  <div class="sk sk-cards"><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div></div>
+  <div class="sk sk-line w3"></div>
+  <div class="sk sk-line"></div>
+</div>
+<header class="masthead">
+  <a class="brand" href="index.html">Deep Reasoning <span>LLM</span></a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="attention.html">Attention</a>
+    <a href="expert-iteration.html">Expert Iteration</a>
+    <a href="scaling.html">Scaling</a>
+    <a href="performance.html" class="active">Performance</a>
+    <a href="roadmap.html">Roadmap</a>
+    <a href="docs.html">Docs</a>
+    <a href="login.html">Sign in</a>
+    <a class="gh" href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a>
+    <button class="theme-toggle" aria-label="Toggle dark mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="progress"></div>
+<main>
+<section class="page-hero reveal">
+  <div class="crumb"><a href="index.html">Home</a> / Performance</div>
+  <div class="kicker">Measured, not promised</div>
+  <h1>The numbers</h1>
+  <p class="lede">Every figure on this page comes from the repo's own benchmark logs — a from-scratch model, trained and measured on consumer hardware, with the full curve published.</p>
+</section>
+<section class="wrap prose reveal">
+  <div class="stat-row">
+    <div class="stat-box"><div class="n">9.68 → 1.08</div><div class="l">Training loss, 25K steps</div></div>
+    <div class="stat-box"><div class="n">2.94</div><div class="l">Final perplexity</div></div>
+    <div class="stat-box"><div class="n">410</div><div class="l">Tok/s FP16 decode</div></div>
+    <div class="stat-box"><div class="n">−66%</div><div class="l">Attention memory (GQA)</div></div>
+  </div>
+  <h2>The loss curve</h2>
+  <p>Training loss fell from 9.68 at initialization to 1.08 by step 25,000 — a drop of nearly nine nats. In perplexity terms, the model went from choosing uniformly among ~16,000 options (the entire vocab) to effectively choosing among ~3. That is the shape of a model that has genuinely learned the distribution of its data.</p>
+  <div class="diagram">loss
+9.7 ┤ ●
+    │  \
+    │   \___
+    │       \____
+1.1 ┤            ●──────────●  ← 1.08 @ 25K steps
+    └──┬──────────┬──────────┬──
+       0         12.5K       25K  steps
+perplexity: 15,987  →  ~30  →  2.94</div>
+  <h2>Throughput</h2>
+  <table class="spec-table">
+    <tr><th>Metric</th><th>Value</th><th>Context</th></tr>
+    <tr><td>Decode speed (FP16)</td><td>410 tok/s</td><td>Single RTX 4090, greedy decoding</td></tr>
+    <tr><td>Attention memory</td><td>−66%</td><td>GQA 3:1 vs full MHA, +0.01 loss</td></tr>
+    <tr><td>Attention complexity</td><td>O(N)</td><td>Flash Attention — no materialized N×N matrix</td></tr>
+  </table>
+  <h2>What the upgrades actually cost</h2>
+  <p>The honest accounting, from the GQA/Flash upgrade notes: swapping 32 full KV heads for 8 shared ones (3:1 grouping) cost <strong>+0.01 loss</strong> — within noise — and returned two-thirds of the attention memory budget. Flash Attention changed nothing about the output, only about how fast it computes. This is the rare trade where the bill is trivial and the benefit compounds at every sequence length.</p>
+  <h2>Reading the numbers honestly</h2>
+  <ul>
+    <li><strong>Perplexity 2.94 is dataset-specific.</strong> It measures fit to this model's training distribution (16K unigram vocab), and is not comparable across different tokenizers or corpora.</li>
+    <li><strong>410 tok/s is decode-only.</strong> Training throughput and inference throughput are different regimes; both are logged separately in PERFORMANCE.md.</li>
+    <li><strong>Every number is reproducible.</strong> The configs, seeds, and logs ship with the repo — the point of the project is that you can regenerate all of it.</li>
+  </ul>
+  <div class="next-links">
+    <a class="next-card" href="scaling.html"><div class="t">Scaling →</div><div class="d">The preset ladder behind these runs</div></a>
+    <a class="next-card" href="attention.html"><div class="t">← Attention</div><div class="d">Where the memory savings come from</div></a>
+    <a class="next-card" href="docs.html"><div class="t">PERFORMANCE.md →</div><div class="d">Full benchmark details</div></a>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap foot-grid">
+    <div><div class="f-brand">Deep Reasoning <span>LLM</span></div><p class="f-note">A from-scratch transformer. MIT licensed.</p></div>
+    <div class="f-links"><a href="index.html">Home</a><a href="docs.html">Docs</a>
+    <a href="login.html">Sign in</a><a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+</footer>
+<script>
+(function(){
+  var t=localStorage.getItem('theme');
+  if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+  document.documentElement.setAttribute('data-theme',t);
+  var btn=document.querySelector('.theme-toggle');
+  if(btn){btn.addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-theme');
+    var next=cur==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',next);
+    localStorage.setItem('theme',next);
+  });}
+  window.addEventListener('load',function(){
+    var sk=document.getElementById('skeleton');
+    if(sk){setTimeout(function(){sk.classList.add('done');},450);}
+  });
+  setTimeout(function(){var sk=document.getElementById('skeleton');if(sk){sk.classList.add('done');}},2500);
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+  setTimeout(function(){document.querySelectorAll('.reveal:not(.in)').forEach(function(el){el.classList.add('in');});},1200);
+})();
+</script>
+</body>
+</html>

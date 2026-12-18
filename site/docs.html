@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Documentation — Deep Reasoning LLM</title>
+<meta name="description" content="Complete documentation library for the Deep Reasoning LLM: architecture, training, scaling, expert iteration, deployment, and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+</head>
+<body>
+<div id="skeleton" aria-hidden="true">
+  <div class="sk sk-logo"></div>
+  <div class="sk sk-bar"></div>
+  <div class="sk sk-line"></div>
+  <div class="sk sk-line w2"></div>
+  <div class="sk sk-cards"><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div></div>
+  <div class="sk sk-line w3"></div>
+  <div class="sk sk-line"></div>
+</div>
+
+<div id="progress"></div>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="brand" href="index.html">Deep Reasoning <em>LLM</em></a>
+    <nav>
+      <a href="index.html#features">Features</a>
+      <a href="index.html#architecture">Architecture</a>
+      <a href="index.html#scaling">Scaling</a>
+      <a href="docs.html">Docs</a>
+    <a href="login.html">Sign in</a>
+      <a class="gh" href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub ↗</a>
+      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" style="padding: 4.5rem 0 3rem;">
+  <div class="wrap">
+    <span class="kicker">Documentation library</span>
+    <h1 style="font-size: clamp(2.2rem, 5vw, 3.6rem); margin: .7rem 0 1rem;">Every file, <em>explained.</em></h1>
+    <p class="lede">Fourteen documents covering the architecture, the training lifecycle, the data pipeline, operations, and the project's history — all linked to their sources on GitHub.</p>
+  </div>
+</section>
+
+<section id="start-here" style="border-top: none;">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="kicker">Start here</span><h2>First <em>reads.</em></h2></div>
+    <div class="docs-grid reveal">
+      <a class="doc-card" href="https://github.com/anaa01011/llm_self-attention/blob/main/README.md" target="_blank" rel="noopener"><span class="kicker">Overview</span><h3>README</h3><p>Project overview, quickstart, and the documentation tree.</p><span class="size">12 KB</span></a>
+      <a class="doc-card" href="https://github.com/anaa01011/llm_self-attention/blob/main/QUICKSTART.md" target="_blank" rel="noopener"><span class="kicker">Setup</span><h3>Quickstart</h3><p>Clone to generation in three commands.</p><span class="size">4 KB</span></a>
+      <a class="doc-card" href="https://github.com/anaa01011/llm_self-attention/blob/main/ARCHITECTURE_EXPLAINED.md" target="_blank" rel="noopener"><span class="kicker">Concepts</span><h3>Architecture explained</h3><p>The transformer, taught from zero — no assumed background.</p><span class="size">14 KB</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="understand">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="kicker">Understand</span><h2>How it <em>works.</em></h2></div>
+    <div class="docs-grid reveal">
+      <a class="doc-card" href="https://github.com/anaa01011/llm_self-attention/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener"><span class="kicker">Reference</span><h3>Architecture</h3><p>Block flow, GQA math, RoPE derivation, parameter budget.</p><span class="size">19 KB</span></a>
+      <a class="doc-card" href="https://github.com/anaa01011/llm_self-attention/blob/main/GQA_FLASH_ATTENTION_UPGRADE.md" target="_blank" rel="noopener"><span class="kicker">Upgrade</span><h3>GQA + Flash Attention</h3><p>Why 32 query heads share 8 KV heads — and what it saved.</p><span class="size">8 KB</span></a>
+      <a class="doc-card" href="https://github.com/anaa01011/llm_self-attention/blob/main/EXPERT_ITERATION_READY.md" target="_blank" rel="noopener"><span class="kicker">Self-improvement</span><h3>Expert iteration</h3><p>The self-play loop: verification modes and metrics.</p><span class="size">17 KB</span></a>
+      <a class="doc-card" href="https://github.com/anaa01011/llm_self-attention/blob/main/SCALING_GUIDE.md" target="_blank" rel="noopener"><span class="kicker">Scale</span><h3>Scaling guide</h3><p>138M → 2.7B presets, VRAM math, hardware fit.</p><span class="size">10 KB</span></a>
+      <a class="doc-card" href="https://github.com/anaa01011/llm_self-attention/blob/main/PERFORMANCE.md" target="_blank" rel="noopener"><span class="kicker">Benchmarks</span><h3>Performance</h3><p>Measured throughput and memory on RTX 3090.</p><span class="size">3 KB</span></a>
+      <a class="doc-card" href="https://github.com/anaa01011/llm_self-attention/blob/main/TRAINING_EXPERIMENTS.md" target="_blank" rel="noopener"><span class="kicker">Experiments</span><h3>Training experiments</h3><p>What was tried, what worked, what didn't.</p><span class="size">9 KB</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="train">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="kicker">Train</span><h2>Run the <em>loop.</em></h2></div>
+    <div class="docs-grid reveal">
+      <a class="doc-card" href="https://github.com/anaa01011/llm_self-attention/blob/main/docs/TRAINING_GUIDE.md" target="_blank" rel="noopener"><span class="kicker">Lifecycle</span><h3>Training guide</h3><p>Full training lifecycle with hardware tuning.</p><span class="size">21 KB</span></a>
+      <a class="doc-card" href="https://github.com/anaa01011/llm_self-attention/blob/main/docs/DATASET_PIPELINE.md" target="_blank" rel="noopener"><span class="kicker">Data</span><h3>Dataset pipeline</h3><p>Data formats, loaders, tuning.</p><span class="size">15 KB</span></a>
+      <a class="doc-card" href="https://github.com/anaa01011/llm_self-attention/blob/main/TOKENIZATION.md" target="_blank" rel="noopener"><span class="kicker">Tokenizer</span><h3>Tokenization</h3><p>Unigram training and merge analysis.</p><span class="size">6 KB</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="operate">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="kicker">Operate</span><h2>Ship and <em>maintain.</em></h2></div>
+    <div class="docs-grid reveal">
+      <a class="doc-card" href="https://github.com/anaa01011/llm_self-attention/blob/main/DEPLOYMENT.md" target="_blank" rel="noopener"><span class="kicker">Deploy</span><h3>Deployment</h3><p>Serving the trained model.</p><span class="size">5 KB</span></a>
+      <a class="doc-card" href="https://github.com/anaa01011/llm_self-attention/blob/main/TROUBLESHOOTING.md" target="_blank" rel="noopener"><span class="kicker">Debug</span><h3>Troubleshooting</h3><p>Common failures and their fixes.</p><span class="size">4 KB</span></a>
+      <a class="doc-card" href="https://github.com/anaa01011/llm_self-attention/blob/main/ROADMAP.md" target="_blank" rel="noopener"><span class="kicker">Future</span><h3>Roadmap</h3><p>Future work, phases, and the priority matrix.</p><span class="size">7 KB</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="kicker">About</span><h2>The <em>story.</em></h2></div>
+    <div class="docs-grid reveal">
+      <a class="doc-card" href="https://github.com/anaa01011/llm_self-attention/blob/main/ABOUT_THE_CREATOR.md" target="_blank" rel="noopener"><span class="kicker">Origin</span><h3>About the creator</h3><p>Project origin and author.</p><span class="size">8 KB</span></a>
+      <a class="doc-card" href="https://github.com/anaa01011/llm_self-attention/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span class="kicker">History</span><h3>Changelog</h3><p>Every version, in order.</p><span class="size">2 KB</span></a>
+      <a class="doc-card" href="https://github.com/anaa01011/llm_self-attention/blob/main/OPEN_SOURCE.md" target="_blank" rel="noopener"><span class="kicker">Community</span><h3>Open source</h3><p>Contributing, license, community guidelines.</p><span class="size">5 KB</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <div><b>Deep Reasoning LLM</b> — a from-scratch transformer by <a href="https://github.com/anaa01011">anaa01011</a></div>
+    <div><a href="https://github.com/anaa01011/llm_self-attention">GitHub</a> · <a href="index.html">Home</a>
+          <a href="get-started.html">Get Started</a>
+          <a href="architecture.html">Architecture</a>
+          <a href="attention.html">Attention</a>
+          <a href="expert-iteration.html">Expert Iteration</a>
+          <a href="scaling.html">Scaling</a>
+          <a href="performance.html">Performance</a>
+          <a href="roadmap.html">Roadmap</a> · MIT License</div>
+        <div class="f-links"><a href="index.html">Home</a><a href="docs.html">Docs</a>
+    <a href="login.html">Sign in</a><a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a></div></div>
+    <div class="f-links"><a href="index.html">Home</a><a href="docs.html">Docs</a>
+    <a href="login.html">Sign in</a><a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a></div></div>
+  </div>
+</footer>
+
+<button id="to-top" aria-label="Back to top">↑</button>
+
+<script>
+// ---- theme toggle ----
+var toggle = document.getElementById('theme-toggle');
+toggle.addEventListener('click', function () {
+  var root = document.documentElement;
+  var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  root.classList.add('theme-anim');
+  root.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  setTimeout(function () { root.classList.remove('theme-anim'); }, 700);
+});
+
+// ---- scroll progress ----
+var progress = document.getElementById('progress');
+var toTop = document.getElementById('to-top');
+function onScroll() {
+  var h = document.documentElement;
+  var max = h.scrollHeight - h.clientHeight;
+  progress.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+  toTop.classList.toggle('show', h.scrollTop > 600);
+}
+document.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+// ---- scroll reveals ----
+var io = new IntersectionObserver(function (entries) {
+  entries.forEach(function (e) {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+setTimeout(function () {
+  document.querySelectorAll('.reveal:not(.in)').forEach(function (el) { el.classList.add('in'); });
+}, 1500);
+</script>
+
+<script>
+(function(){
+  function hide(){var sk=document.getElementById('skeleton');if(sk){sk.classList.add('done');}}
+  if(document.readyState==='complete'){hide();}
+  else{window.addEventListener('load',function(){setTimeout(hide,450);});}
+  setTimeout(hide,2500);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in — Deep Reasoning LLM</title>
+<meta name="description" content="Create an account or sign in to track training runs, save configurations, and follow the Deep Reasoning LLM project.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+.auth-wrap{display:grid;grid-template-columns:1.05fr .95fr;min-height:calc(100vh - 132px)}
+.auth-side{position:relative;overflow:hidden;background:var(--ink);color:var(--paper);padding:64px 56px;display:flex;flex-direction:column;justify-content:space-between}
+.auth-grid-bg{position:absolute;inset:0;opacity:.16;background-image:linear-gradient(var(--paper) 1px,transparent 1px),linear-gradient(90deg,var(--paper) 1px,transparent 1px);background-size:44px 44px}
+.auth-side>*{position:relative;z-index:1}
+.auth-side .kicker{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:20px}
+.auth-side h2{font-family:'Fraunces',serif;font-size:2.35rem;line-height:1.15;margin:0 0 18px;font-weight:600}
+.auth-side p{font-size:1rem;line-height:1.7;color:rgba(250,247,242,.72);max-width:38ch}
+.auth-quote{border-top:1px solid rgba(250,247,242,.2);padding-top:22px}
+.auth-quote .q{font-family:'Source Serif 4',serif;font-style:italic;font-size:1.05rem;line-height:1.6}
+.auth-quote .who{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.08em;color:rgba(250,247,242,.55);margin-top:10px}
+.auth-form-col{display:flex;align-items:center;justify-content:center;padding:56px 40px}
+.auth-card{width:100%;max-width:420px}
+.auth-card h1{font-family:'Fraunces',serif;font-size:2rem;margin:0 0 8px;font-weight:600}
+.auth-card .sub{color:var(--muted);font-size:.95rem;margin:0 0 28px}
+.auth-tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:26px}
+.auth-tabs button{flex:1;border:0;background:none;font:inherit;font-size:.9rem;font-weight:500;padding:9px 0;border-radius:7px;cursor:pointer;color:var(--muted);transition:background .2s ease,color .2s ease}
+.auth-tabs button.active{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+[data-theme="dark"] .auth-tabs button.active{background:var(--ink);color:var(--paper)}
+.field{margin-bottom:18px}
+.field label{display:block;font-size:.82rem;font-weight:600;margin-bottom:7px;letter-spacing:.01em}
+.field input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.95rem;padding:12px 14px;border-radius:9px;transition:border-color .2s ease,box-shadow .2s ease}
+.field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(194,90,42,.15)}
+.field .hint{font-size:.75rem;color:var(--muted);margin-top:5px}
+.auth-row{display:flex;justify-content:space-between;align-items:center;margin:4px 0 20px;font-size:.85rem}
+.auth-row a{color:var(--accent);text-decoration:none}
+.auth-row a:hover{text-decoration:underline}
+.btn-primary{width:100%;border:0;background:var(--ink);color:var(--paper);font:inherit;font-weight:600;font-size:.95rem;padding:13px 0;border-radius:9px;cursor:pointer;transition:transform .18s ease,opacity .18s ease}
+.btn-primary:hover{transform:translateY(-1px);opacity:.92}
+.btn-primary:disabled{opacity:.55;cursor:progress;transform:none}
+[data-theme="dark"] .btn-primary{background:var(--accent);color:var(--ink)}
+.auth-alt{margin-top:22px;text-align:center;font-size:.85rem;color:var(--muted)}
+.auth-alt button{border:0;background:none;color:var(--accent);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.auth-note{margin-top:30px;padding-top:20px;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted);line-height:1.6}
+.auth-note code{font-family:'JetBrains Mono',monospace;font-size:.75rem;background:var(--card);border:1px solid var(--line);padding:1px 5px;border-radius:4px}
+.auth-msg{display:none;margin-top:16px;padding:12px 14px;border-radius:9px;font-size:.88rem;line-height:1.5}
+.auth-msg.show{display:block;animation:rise .4s ease both}
+.auth-msg.ok{border:1px solid var(--accent);background:rgba(194,90,42,.08);color:var(--ink)}
+.auth-msg.err{border:1px solid #b3261e;background:rgba(179,38,30,.08);color:#8f1d17}
+[data-theme="dark"] .auth-msg.err{color:#ff9b93}
+@media(max-width:900px){.auth-wrap{grid-template-columns:1fr}.auth-side{display:none}}
+</style>
+</head>
+<body>
+<div id="skeleton" aria-hidden="true">
+  <div class="sk-logo"></div><div class="sk-line w60"></div><div class="sk-line w90"></div><div class="sk-line w75"></div><div class="sk-line w40"></div>
+</div>
+
+<header class="masthead">
+  <a class="brand" href="index.html">Deep Reasoning LLM</a>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="docs.html">Docs</a>
+    <a href="login.html" aria-current="page">Sign in</a>
+  </nav>
+  <button id="theme-toggle" aria-label="Toggle dark mode">☾</button>
+</header>
+
+<main class="auth-wrap">
+  <aside class="auth-side">
+    <div class="auth-grid-bg"></div>
+    <div>
+      <div class="kicker">Deep Reasoning LLM</div>
+      <h2>A transformer built from first principles.</h2>
+      <p>Grouped-query attention, rotary embeddings, SwiGLU, Flash Attention 2 — and an expert-iteration loop that improves itself. 138M to 2.7B parameters.</p>
+    </div>
+    <div class="auth-quote">
+      <div class="q">"Loss 9.68 → 1.08. Perplexity 15,987 → 2.94. Trained on a single consumer GPU."</div>
+      <div class="who">25,000 training steps · RTX 4090</div>
+    </div>
+  </aside>
+
+  <section class="auth-form-col">
+    <div class="auth-card">
+      <h1 id="form-title">Welcome back</h1>
+      <p class="sub" id="form-sub">Sign in to continue to your dashboard.</p>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="active" type="button" role="tab" aria-selected="true">Sign in</button>
+        <button id="tab-signup" type="button" role="tab" aria-selected="false">Create account</button>
+      </div>
+
+      <form id="auth-form" novalidate>
+        <div class="field" id="field-name" style="display:none">
+          <label for="name">Full name</label>
+          <input id="name" type="text" autocomplete="name" placeholder="Ada Lovelace">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required minlength="8">
+          <div class="hint" id="pw-hint" style="display:none">At least 8 characters, with a letter and a number.</div>
+        </div>
+        <div class="auth-row" id="row-login">
+          <label style="display:flex;gap:7px;align-items:center;cursor:pointer"><input type="checkbox" id="remember" style="accent-color:var(--accent)"> Remember me</label>
+          <a href="#" onclick="return false">Forgot password?</a>
+        </div>
+        <button class="btn-primary" type="submit" id="submit-btn">Sign in</button>
+      </form>
+
+      <div class="auth-msg" id="auth-msg" role="status" aria-live="polite"></div>
+
+      <div class="auth-alt">
+        <span id="alt-text">New here?</span>
+        <button id="alt-switch" type="button">Create an account</button>
+      </div>
+
+      <div class="auth-note">
+        Accounts are stored on the project's own server — passwords are hashed with
+        <code>bcrypt</code> and sessions use signed <code>JWT</code> tokens. Nothing is kept in
+        your browser beyond the session cookie.
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div>Deep Reasoning LLM — a from-scratch transformer study.</div>
+  <div><a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub ↗</a></div>
+</footer>
+
+<script>
+// ---- theme ----
+(function(){
+  var saved = localStorage.getItem('theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  var t = document.getElementById('theme-toggle');
+  t.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀' : '☾';
+  t.addEventListener('click', function(){
+    var root = document.documentElement;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    t.textContent = next === 'dark' ? '☀' : '☾';
+  });
+})();
+
+// ---- auth mode switching ----
+var mode = 'login';
+var tabLogin = document.getElementById('tab-login');
+var tabSignup = document.getElementById('tab-signup');
+var fieldName = document.getElementById('field-name');
+var rowLogin = document.getElementById('row-login');
+var formTitle = document.getElementById('form-title');
+var formSub = document.getElementById('form-sub');
+var submitBtn = document.getElementById('submit-btn');
+var altText = document.getElementById('alt-text');
+var altSwitch = document.getElementById('alt-switch');
+var pwInput = document.getElementById('password');
+var msgBox = document.getElementById('auth-msg');
+
+function setMode(m){
+  mode = m;
+  var signup = m === 'signup';
+  tabLogin.classList.toggle('active', !signup);
+  tabSignup.classList.toggle('active', signup);
+  tabLogin.setAttribute('aria-selected', String(!signup));
+  tabSignup.setAttribute('aria-selected', String(signup));
+  fieldName.style.display = signup ? 'block' : 'none';
+  rowLogin.style.display = signup ? 'none' : 'flex';
+  formTitle.textContent = signup ? 'Create your account' : 'Welcome back';
+  formSub.textContent = signup ? 'Join to track training runs and save configurations.' : 'Sign in to continue to your dashboard.';
+  submitBtn.textContent = signup ? 'Create account' : 'Sign in';
+  altText.textContent = signup ? 'Already have an account?' : 'New here?';
+  altSwitch.textContent = signup ? 'Sign in instead' : 'Create an account';
+  pwInput.setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
+  document.getElementById('pw-hint').style.display = signup ? 'block' : 'none';
+  hideMsg();
+}
+tabLogin.addEventListener('click', function(){ setMode('login'); });
+tabSignup.addEventListener('click', function(){ setMode('signup'); });
+altSwitch.addEventListener('click', function(){ setMode(mode === 'login' ? 'signup' : 'login'); });
+
+function showMsg(text, kind){
+  msgBox.textContent = text;
+  msgBox.className = 'auth-msg show ' + (kind || 'ok');
+}
+function hideMsg(){ msgBox.className = 'auth-msg'; msgBox.textContent = ''; }
+
+// ---- real backend calls ----
+// Same-origin when served by the API; falls back to a local dev server.
+var API_BASE = (location.protocol === 'file:') ? 'http://127.0.0.1:8000' : '';
+
+async function callApi(path, body){
+  var res = await fetch(API_BASE + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify(body)
+  });
+  var data = null;
+  try { data = await res.json(); } catch (e) { data = null; }
+  if (!res.ok) {
+    var detail = (data && data.detail) ? data.detail : 'Something went wrong. Please try again.';
+    // FastAPI validation errors arrive as a list of objects.
+    if (Array.isArray(detail)) {
+      detail = detail.map(function(d){ return d.msg || 'Invalid value'; }).join(' ');
+    }
+    throw new Error(detail);
+  }
+  return data;
+}
+
+document.getElementById('auth-form').addEventListener('submit', async function(e){
+  e.preventDefault();
+  var email = document.getElementById('email').value.trim().toLowerCase();
+  var pw = pwInput.value;
+  var name = document.getElementById('name').value.trim();
+
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    showMsg('Please enter a valid email address.', 'err'); return;
+  }
+  if (pw.length < 8) {
+    showMsg('Password must be at least 8 characters.', 'err'); return;
+  }
+
+  submitBtn.disabled = true;
+  var original = submitBtn.textContent;
+  submitBtn.textContent = mode === 'signup' ? 'Creating account…' : 'Signing in…';
+  hideMsg();
+
+  try {
+    var payload = (mode === 'signup')
+      ? { email: email, password: pw, name: name || null }
+      : { email: email, password: pw };
+    var data = await callApi(mode === 'signup' ? '/api/auth/signup' : '/api/auth/login', payload);
+
+    // Keep the token for API calls made from other pages.
+    try { localStorage.setItem('drl_token', data.access_token); } catch (err) {}
+    showMsg((mode === 'signup' ? 'Account created. Welcome, ' : 'Signed in. Welcome back, ')
+            + data.user.name + '!', 'ok');
+    setTimeout(function(){ window.location.href = 'index.html'; }, 1200);
+  } catch (err) {
+    showMsg(err.message || 'Could not reach the server.', 'err');
+    submitBtn.disabled = false;
+    submitBtn.textContent = original;
+  }
+});
+
+// ---- already signed in? offer to continue ----
+// Only probe when a token exists, so a static preview (no backend) stays quiet.
+(async function(){
+  var token = null;
+  try { token = localStorage.getItem('drl_token'); } catch (e) {}
+  if (!token) return;
+  try {
+    var res = await fetch(API_BASE + '/api/auth/me', {
+      credentials: 'include',
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (res.ok) {
+      var user = await res.json();
+      showMsg('You are already signed in as ' + user.email + '.', 'ok');
+    } else if (res.status === 401) {
+      try { localStorage.removeItem('drl_token'); } catch (e) {}
+    }
+  } catch (e) { /* backend not running — stay quiet */ }
+})();
+
+// ---- skeleton dismiss ----
+(function(){
+  function hide(){var sk=document.getElementById('skeleton');if(sk){sk.classList.add('done');}}
+  if(document.readyState==='complete'){hide();}
+  else{window.addEventListener('load',function(){setTimeout(hide,450);});}
+  setTimeout(hide,2500);
+})();
+</script>
+</body>
+</html>
