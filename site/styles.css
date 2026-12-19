@@ -321,7 +321,7 @@ html.theme-anim .masthead, html.theme-anim .tbl-wrap, html.theme-anim footer {
 }
 @media (max-width: 640px) {
   .masthead nav { gap: 0.9rem; }
-  .masthead nav a:not(.gh) { display: none; }
+  .masthead nav a:not(.gh):not(.chat-cta) { display: none; }
   .grid-3, .docs-grid { grid-template-columns: 1fr; }
   .hero { padding: 4rem 0 3rem; }
   .hero-meta { gap: 1.6rem; }
@@ -378,3 +378,112 @@ html[data-theme="dark"] .sk::after{background:linear-gradient(90deg,transparent,
 .next-card .d{font-family:Inter,sans-serif;font-size:.8rem;color:var(--ink-soft);margin-top:4px}
 .diagram{border:1px solid var(--line);border-radius:14px;background:var(--paper-2);padding:22px;margin:1.4em 0;font-family:"JetBrains Mono",monospace;font-size:.78rem;line-height:1.7;overflow-x:auto;white-space:pre;color:var(--ink-soft)}
 .diagram .hl{color:var(--accent);font-weight:600}
+/* ============================================================
+   Footer — was unstyled (rendered as a raw text blob)
+   ============================================================ */
+footer{border-top:1px solid var(--line);background:var(--paper-2);margin-top:64px}
+.foot-inner{max-width:1120px;margin:0 auto;padding:28px 32px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between;font-size:.85rem;color:var(--ink-2)}
+.foot-inner b{color:var(--ink);font-weight:600}
+.foot-inner a{color:var(--accent-2);text-decoration:none}
+.foot-inner a:hover{text-decoration:underline;text-underline-offset:3px}
+[data-theme="dark"] .foot-inner a{color:var(--accent)}
+@media(max-width:720px){.foot-inner{flex-direction:column;text-align:center}}
+
+/* f-links — inline link row with proper gaps */
+.f-links{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.f-links a{white-space:nowrap}
+
+/* Polish: prevent clipped code blocks + tighten stat cards on narrow screens */
+.prose pre{white-space:pre-wrap;word-break:break-word}
+.diagram{white-space:pre-wrap;word-break:break-word}
+.stat-row{grid-template-columns:repeat(4,1fr)}
+@media(max-width:720px){.stat-row{grid-template-columns:repeat(2,1fr)}}
+/* ---------- chat CTA in masthead ---------- */
+.cta-short{display:none}
+.cta-full{display:inline}
+.chat-cta{display:inline-flex;align-items:center;gap:.45rem;padding:.42rem 1rem;border-radius:999px;background:var(--accent);color:#fff !important;font-family:Inter,sans-serif;font-size:.8rem;font-weight:600;letter-spacing:.02em;text-decoration:none;white-space:nowrap;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.chat-cta:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(194,101,58,.35)}
+.chat-cta::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;opacity:.9;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+
+/* ---------- mobile menu (hamburger) ---------- */
+.menu-btn{display:none;background:none;border:1px solid var(--line);border-radius:10px;padding:.45rem .6rem;cursor:pointer;color:var(--ink)}
+.menu-btn svg{display:block}
+.mobile-menu{display:none}
+@media (max-width:640px){
+  .masthead nav a:not(.gh):not(.chat-cta){display:none}
+  .menu-btn{display:inline-flex;align-items:center;justify-content:center}
+  .mobile-menu{display:none;position:fixed;inset:56px 0 0 0;overflow-y:auto;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 18px 40px rgba(28,25,23,.14);z-index:60;padding:.6rem 1.2rem 2rem}
+  .mobile-menu.open{display:block}
+  .mobile-menu a{display:block;padding:.7rem .2rem;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:.95rem}
+  .mobile-menu a:last-child{border-bottom:none}
+  .mobile-menu a.active{color:var(--accent);font-weight:600}
+}
+
+/* ---------- mobile consistency for docs & get-started ---------- */
+@media (max-width:640px){
+  .prose{font-size:.95rem}
+  .prose h1{font-size:1.7rem;line-height:1.2}
+  .prose h2{font-size:1.25rem}
+  .prose pre{font-size:.72rem;padding:.9rem;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .prose table{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .prose td,.prose th{white-space:nowrap}
+  .page-hero h1{font-size:1.8rem}
+  .doc-grid,.docs-grid,.grid-3{grid-template-columns:1fr !important}
+  .stat-row{grid-template-columns:repeat(2,1fr) !important}
+  .wrap{padding-left:1.1rem;padding-right:1.1rem}
+  .crumb{font-size:.7rem}
+  .btn{width:100%;text-align:center}
+  .btn + .btn{margin-top:.5rem}
+}
+/* ---------- mobile header polish (fix: brand wrap, GH overflow, menu) ---------- */
+@media (max-width:640px){
+  .masthead nav a.gh{display:none !important}
+  .masthead{position:sticky;top:0;z-index:70;background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .masthead .wrap{gap:.6rem;flex-wrap:nowrap}
+  .brand{font-size:.72rem !important;letter-spacing:0;white-space:nowrap;flex:0 1 auto;min-width:0}
+  .chat-cta{padding:.38rem .7rem;font-size:.72rem}
+  .cta-full{display:none}
+  .cta-short{display:inline}
+  .stat-box .l{display:block;margin-top:4px}
+}
+
+/* force vertical dropdown menu (override any flex/grid inheritance) */
+.mobile-menu{display:block !important;visibility:hidden;pointer-events:none}
+.mobile-menu.open{visibility:visible;pointer-events:auto}
+.mobile-menu a{display:block !important;width:100%;box-sizing:border-box}
+@media (max-width:640px){
+  .mobile-menu{flex-direction:column !important}
+}
+/* mobile: tables scroll horizontally inside their own container */
+@media (max-width:640px){
+  .prose table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+  .prose th,.prose td{padding:.55rem .7rem;font-size:.8rem}
+}
+/* hard-fix: table overflow escaping page — contain at ancestor level */
+@media (max-width:640px){
+  .prose{overflow-x:hidden}
+  .prose table{table-layout:auto;width:max-content;max-width:100%;display:block;overflow-x:auto}
+  .prose td,.prose th{white-space:normal !important;word-break:break-word}
+}
+/* final table fix: table scrolls inside itself, never exceeds viewport */
+@media (max-width:640px){
+  .prose table{display:block;width:100% !important;max-width:100% !important;overflow-x:auto;table-layout:auto}
+  .prose td,.prose th{white-space:nowrap}
+}
+/* definitive mobile table fix: fixed layout, cells wrap, always fits viewport */
+@media (max-width:640px){
+  .prose table{display:table !important;width:100% !important;table-layout:fixed;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .prose th,.prose td{white-space:normal !important;word-break:break-word;overflow-wrap:anywhere;font-size:.78rem;padding:.5rem .6rem}
+}
+/* target the actual table class used on the page */
+@media (max-width:640px){
+  table.spec-table{display:table;width:100% !important;table-layout:fixed;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .spec-table th,.spec-table td{white-space:normal !important;word-break:break-word;overflow-wrap:anywhere;font-size:.78rem;padding:.5rem .6rem}
+}
+/* tbl-wrap already scrolls; make affordance visible on mobile */
+@media (max-width:640px){
+  .tbl-wrap{position:relative}
+  .tbl-wrap::after{content:"";position:absolute;top:0;right:0;bottom:0;width:18px;background:linear-gradient(to left,var(--paper),transparent);pointer-events:none;border-radius:0 14px 14px 0}
+  .spec-table{min-width:520px}
+  .spec-table th,.spec-table td{font-size:.78rem;padding:.5rem .6rem}
+}

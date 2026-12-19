@@ -34,7 +34,9 @@
 <header class="masthead">
   <div class="masthead-inner">
     <a class="brand" href="index.html">Deep Reasoning <em>LLM</em></a>
-    <nav>
+    <nav><button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
       <a href="#features">Features</a>
       <a href="#architecture">Architecture</a>
       <a href="#scaling">Scaling</a>
@@ -46,12 +48,26 @@
           <a href="performance.html">Performance</a>
           <a href="roadmap.html">Roadmap</a>
           <a href="docs.html">Docs</a>
+      <a class="chat-cta" href="chat.html"><span class="cta-full">Chat with model</span><span class="cta-short">Chat</span></a>
     <a href="login.html">Sign in</a>
       <a class="gh" href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub ↗</a>
       <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
       </button>
+    </nav>
+    <nav class="mobile-menu" id="mobile-menu">
+      <a class="active" href="index.html">Home</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="attention.html">Attention</a>
+      <a href="expert-iteration.html">Expert Iteration</a>
+      <a href="scaling.html">Scaling</a>
+      <a href="performance.html">Performance</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="docs.html">Docs</a>
+      <a href="get-started.html">Get Started</a>
+      <a href="chat.html">Chat with model</a>
+      <a href="login.html">Sign in</a>
     </nav>
   </div>
 </header>
@@ -166,15 +182,15 @@
 <footer>
   <div class="foot-inner">
     <div><b>Deep Reasoning LLM</b> — a from-scratch transformer by <a href="https://github.com/anaa01011">anaa01011</a></div>
-    <div><a href="https://github.com/anaa01011/llm_self-attention">GitHub</a> · <a href="get-started.html">Get Started</a>
-          <a href="architecture.html">Architecture</a>
-          <a href="attention.html">Attention</a>
-          <a href="expert-iteration.html">Expert Iteration</a>
-          <a href="scaling.html">Scaling</a>
-          <a href="performance.html">Performance</a>
-          <a href="roadmap.html">Roadmap</a>
-          <a href="docs.html">Docs</a>
-    <a href="login.html">Sign in</a> · MIT License</div>
+    <nav class="f-links">
+      <a href="index.html">Home</a>
+      <a href="get-started.html">Get Started</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="docs.html">Docs</a>
+            <a href="login.html">Sign in</a>
+      <a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <div>MIT License</div>
   </div>
 </footer>
 
@@ -327,6 +343,23 @@ document.querySelectorAll('.card').forEach(function (card) {
   else{window.addEventListener('load',function(){setTimeout(hide,450);});}
   setTimeout(hide,2500);
 })();
+</script>
+<script>
+  (function () {
+    var btn = document.getElementById('menu-btn');
+    var menu = document.getElementById('mobile-menu');
+    if (!btn || !menu) return;
+    btn.addEventListener('click', function () {
+      var open = menu.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    menu.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    });
+    window.addEventListener('scroll', function () {
+      if (menu.classList.contains('open')) { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    }, { passive: true });
+  })();
 </script>
 </body>
 </html>

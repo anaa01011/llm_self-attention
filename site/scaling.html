@@ -21,8 +21,11 @@
   <div class="sk sk-line"></div>
 </div>
 <header class="masthead">
-  <a class="brand" href="index.html">Deep Reasoning <span>LLM</span></a>
-  <nav>
+    <div class="masthead-inner">
+  <a class="brand" href="index.html">Deep Reasoning <em>LLM</em></a>
+  <nav><button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
     <a href="index.html">Home</a>
     <a href="architecture.html">Architecture</a>
     <a href="attention.html">Attention</a>
@@ -31,6 +34,7 @@
     <a href="performance.html">Performance</a>
     <a href="roadmap.html">Roadmap</a>
     <a href="docs.html">Docs</a>
+      <a class="chat-cta" href="chat.html"><span class="cta-full">Chat with model</span><span class="cta-short">Chat</span></a>
     <a href="login.html">Sign in</a>
     <a class="gh" href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a>
     <button class="theme-toggle" aria-label="Toggle dark mode">
@@ -38,18 +42,35 @@
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
     </button>
   </nav>
-</header>
+    <nav class="mobile-menu" id="mobile-menu">
+      <a href="index.html">Home</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="attention.html">Attention</a>
+      <a href="expert-iteration.html">Expert Iteration</a>
+      <a class="active" href="scaling.html">Scaling</a>
+      <a href="performance.html">Performance</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="docs.html">Docs</a>
+      <a href="get-started.html">Get Started</a>
+      <a href="chat.html">Chat with model</a>
+      <a href="login.html">Sign in</a>
+    </nav>
+    </div>
+  </header>
 <div id="progress"></div>
 <main>
 <section class="page-hero reveal">
+  <div class="wrap">
   <div class="crumb"><a href="index.html">Home</a> / Scaling</div>
   <div class="kicker">The preset ladder</div>
   <h1>Scaling, 138M → 2.7B</h1>
   <p class="lede">One codebase, five rungs. Each preset is a tested configuration — layer counts, head counts, sequence lengths — with known training times on a single RTX 4090. Start small, verify the pipeline, climb.</p>
+  </div>
 </section>
 <section class="wrap prose reveal">
   <h2>The presets</h2>
-  <table class="spec-table">
+  <div class="tbl-wrap">
+<table class="spec-table">
     <tr><th>Preset</th><th>Params</th><th>Layers</th><th>Heads (Q/KV)</th><th>Seq len</th><th>RTX 4090 train time</th></tr>
     <tr><td>Nano</td><td>138M</td><td>12</td><td>12 / 4</td><td>1024</td><td>~hours</td></tr>
     <tr><td>Micro</td><td>~350M</td><td>18</td><td>24 / 8</td><td>2048</td><td>~1 day</td></tr>
@@ -57,6 +78,7 @@
     <tr><td>Large</td><td>~1.5B</td><td>28</td><td>32 / 8</td><td>4096</td><td>~1 week</td></tr>
     <tr><td>XL</td><td>2.7B</td><td>32</td><td>32 / 8</td><td>4096</td><td>~2–3 weeks</td></tr>
   </table>
+</div>
   <p class="prose-note" style="font-family:Inter,sans-serif;font-size:.78rem;color:var(--ink-soft);margin-top:-.6em">Times are approximate, from the repo's scaling guide; exact figures depend on dataset size and batch config. Verify against SCALING_GUIDE.md before planning a run.</p>
   <h2>How to climb the ladder</h2>
   <ol>
@@ -65,7 +87,8 @@
     <li><strong>XL is the destination.</strong> 2.7B on a 4090 is only possible because of the memory work: GQA's 66% KV-cache cut plus Flash Attention's O(N) attention. Without those, this rung needs datacenter hardware.</li>
   </ol>
   <h2>What scales, what doesn't</h2>
-  <table class="spec-table">
+  <div class="tbl-wrap">
+<table class="spec-table">
     <tr><th>Component</th><th>Scales with size?</th><th>Note</th></tr>
     <tr><td>Layers</td><td>Yes — 12 → 32</td><td>Depth is the main capacity lever</td></tr>
     <tr><td>Q heads</td><td>Yes — 12 → 32</td><td>Wider attention per layer</td></tr>
@@ -73,6 +96,7 @@
     <tr><td>Vocab</td><td>Fixed — 16,384</td><td>Unigram tokenizer stays constant</td></tr>
     <tr><td>Head dim</td><td>Fixed — 64</td><td>Per-head width is stable across rungs</td></tr>
   </table>
+</div>
   <h2>Why a 16K unigram vocab</h2>
   <p>Most LLMs use 32K–128K BPE tokens. This model uses 16,384 <em>unigrams</em> — whole words, no subword merges. Sequences get longer for the same text, but every token is a real word: the model's attention over "words" is semantically clean, and the small embedding table leaves more parameters for the layers.</p>
   <div class="next-links">
@@ -82,11 +106,18 @@
   </div>
 </section>
 </main>
-<footer class="site-footer">
-  <div class="wrap foot-grid">
-    <div><div class="f-brand">Deep Reasoning <span>LLM</span></div><p class="f-note">A from-scratch transformer. MIT licensed.</p></div>
-    <div class="f-links"><a href="index.html">Home</a><a href="docs.html">Docs</a>
-    <a href="login.html">Sign in</a><a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a></div>
+<footer>
+  <div class="foot-inner">
+    <div><b>Deep Reasoning LLM</b> — a from-scratch transformer by <a href="https://github.com/anaa01011">anaa01011</a></div>
+    <nav class="f-links">
+      <a href="index.html">Home</a>
+      <a href="get-started.html">Get Started</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="docs.html">Docs</a>
+            <a href="login.html">Sign in</a>
+      <a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <div>MIT License</div>
   </div>
 </footer>
 <script>
@@ -112,6 +143,23 @@
   document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
   setTimeout(function(){document.querySelectorAll('.reveal:not(.in)').forEach(function(el){el.classList.add('in');});},1200);
 })();
+</script>
+<script>
+  (function () {
+    var btn = document.getElementById('menu-btn');
+    var menu = document.getElementById('mobile-menu');
+    if (!btn || !menu) return;
+    btn.addEventListener('click', function () {
+      var open = menu.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    menu.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    });
+    window.addEventListener('scroll', function () {
+      if (menu.classList.contains('open')) { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    }, { passive: true });
+  })();
 </script>
 </body>
 </html>

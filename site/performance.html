@@ -21,8 +21,11 @@
   <div class="sk sk-line"></div>
 </div>
 <header class="masthead">
-  <a class="brand" href="index.html">Deep Reasoning <span>LLM</span></a>
-  <nav>
+    <div class="masthead-inner">
+  <a class="brand" href="index.html">Deep Reasoning <em>LLM</em></a>
+  <nav><button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
     <a href="index.html">Home</a>
     <a href="architecture.html">Architecture</a>
     <a href="attention.html">Attention</a>
@@ -31,6 +34,7 @@
     <a href="performance.html" class="active">Performance</a>
     <a href="roadmap.html">Roadmap</a>
     <a href="docs.html">Docs</a>
+      <a class="chat-cta" href="chat.html"><span class="cta-full">Chat with model</span><span class="cta-short">Chat</span></a>
     <a href="login.html">Sign in</a>
     <a class="gh" href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a>
     <button class="theme-toggle" aria-label="Toggle dark mode">
@@ -38,14 +42,30 @@
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
     </button>
   </nav>
-</header>
+    <nav class="mobile-menu" id="mobile-menu">
+      <a href="index.html">Home</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="attention.html">Attention</a>
+      <a href="expert-iteration.html">Expert Iteration</a>
+      <a href="scaling.html">Scaling</a>
+      <a class="active" href="performance.html">Performance</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="docs.html">Docs</a>
+      <a href="get-started.html">Get Started</a>
+      <a href="chat.html">Chat with model</a>
+      <a href="login.html">Sign in</a>
+    </nav>
+    </div>
+  </header>
 <div id="progress"></div>
 <main>
 <section class="page-hero reveal">
+  <div class="wrap">
   <div class="crumb"><a href="index.html">Home</a> / Performance</div>
   <div class="kicker">Measured, not promised</div>
   <h1>The numbers</h1>
   <p class="lede">Every figure on this page comes from the repo's own benchmark logs — a from-scratch model, trained and measured on consumer hardware, with the full curve published.</p>
+  </div>
 </section>
 <section class="wrap prose reveal">
   <div class="stat-row">
@@ -66,12 +86,14 @@
        0         12.5K       25K  steps
 perplexity: 15,987  →  ~30  →  2.94</div>
   <h2>Throughput</h2>
-  <table class="spec-table">
+  <div class="tbl-wrap">
+<table class="spec-table">
     <tr><th>Metric</th><th>Value</th><th>Context</th></tr>
     <tr><td>Decode speed (FP16)</td><td>410 tok/s</td><td>Single RTX 4090, greedy decoding</td></tr>
     <tr><td>Attention memory</td><td>−66%</td><td>GQA 3:1 vs full MHA, +0.01 loss</td></tr>
     <tr><td>Attention complexity</td><td>O(N)</td><td>Flash Attention — no materialized N×N matrix</td></tr>
   </table>
+</div>
   <h2>What the upgrades actually cost</h2>
   <p>The honest accounting, from the GQA/Flash upgrade notes: swapping 32 full KV heads for 8 shared ones (3:1 grouping) cost <strong>+0.01 loss</strong> — within noise — and returned two-thirds of the attention memory budget. Flash Attention changed nothing about the output, only about how fast it computes. This is the rare trade where the bill is trivial and the benefit compounds at every sequence length.</p>
   <h2>Reading the numbers honestly</h2>
@@ -87,11 +109,18 @@ perplexity: 15,987  →  ~30  →  2.94</div>
   </div>
 </section>
 </main>
-<footer class="site-footer">
-  <div class="wrap foot-grid">
-    <div><div class="f-brand">Deep Reasoning <span>LLM</span></div><p class="f-note">A from-scratch transformer. MIT licensed.</p></div>
-    <div class="f-links"><a href="index.html">Home</a><a href="docs.html">Docs</a>
-    <a href="login.html">Sign in</a><a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a></div>
+<footer>
+  <div class="foot-inner">
+    <div><b>Deep Reasoning LLM</b> — a from-scratch transformer by <a href="https://github.com/anaa01011">anaa01011</a></div>
+    <nav class="f-links">
+      <a href="index.html">Home</a>
+      <a href="get-started.html">Get Started</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="docs.html">Docs</a>
+            <a href="login.html">Sign in</a>
+      <a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <div>MIT License</div>
   </div>
 </footer>
 <script>
@@ -117,6 +146,23 @@ perplexity: 15,987  →  ~30  →  2.94</div>
   document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
   setTimeout(function(){document.querySelectorAll('.reveal:not(.in)').forEach(function(el){el.classList.add('in');});},1200);
 })();
+</script>
+<script>
+  (function () {
+    var btn = document.getElementById('menu-btn');
+    var menu = document.getElementById('mobile-menu');
+    if (!btn || !menu) return;
+    btn.addEventListener('click', function () {
+      var open = menu.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    menu.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    });
+    window.addEventListener('scroll', function () {
+      if (menu.classList.contains('open')) { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    }, { passive: true });
+  })();
 </script>
 </body>
 </html>

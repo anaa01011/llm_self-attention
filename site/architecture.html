@@ -21,8 +21,11 @@
   <div class="sk sk-line"></div>
 </div>
 <header class="masthead">
-  <a class="brand" href="index.html">Deep Reasoning <span>LLM</span></a>
-  <nav>
+    <div class="masthead-inner">
+  <a class="brand" href="index.html">Deep Reasoning <em>LLM</em></a>
+  <nav><button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
     <a href="index.html">Home</a>
     <a href="architecture.html" class="active">Architecture</a>
     <a href="attention.html">Attention</a>
@@ -31,6 +34,7 @@
     <a href="performance.html">Performance</a>
     <a href="roadmap.html">Roadmap</a>
     <a href="docs.html">Docs</a>
+      <a class="chat-cta" href="chat.html"><span class="cta-full">Chat with model</span><span class="cta-short">Chat</span></a>
     <a href="login.html">Sign in</a>
     <a class="gh" href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a>
     <button class="theme-toggle" aria-label="Toggle dark mode">
@@ -38,14 +42,30 @@
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
     </button>
   </nav>
-</header>
+    <nav class="mobile-menu" id="mobile-menu">
+      <a href="index.html">Home</a>
+      <a class="active" href="architecture.html">Architecture</a>
+      <a href="attention.html">Attention</a>
+      <a href="expert-iteration.html">Expert Iteration</a>
+      <a href="scaling.html">Scaling</a>
+      <a href="performance.html">Performance</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="docs.html">Docs</a>
+      <a href="get-started.html">Get Started</a>
+      <a href="chat.html">Chat with model</a>
+      <a href="login.html">Sign in</a>
+    </nav>
+    </div>
+  </header>
 <div id="progress"></div>
 <main>
 <section class="page-hero reveal">
+  <div class="wrap">
   <div class="crumb"><a href="index.html">Home</a> / Architecture</div>
   <div class="kicker">The blueprint</div>
   <h1>Architecture, explained</h1>
   <p class="lede">A decoder-only transformer built from scratch — no framework magic. Every component was chosen for a reason: Grouped Query Attention for memory, RoPE for position, SwiGLU for expressivity, RMSNorm for stability.</p>
+  </div>
 </section>
 <section class="wrap prose reveal">
   <div class="stat-row">
@@ -68,7 +88,8 @@
   <h2>RoPE: position without parameters</h2>
   <p>Rotary Position Embedding encodes position by <em>rotating</em> each head's query/key pairs by an angle proportional to token distance. No learned position table, no additive bias — relative position falls out of the dot product automatically, and the model extrapolates to sequences longer than it trained on far better than with learned embeddings.</p>
   <h2>Where the parameters live</h2>
-  <table class="spec-table">
+  <div class="tbl-wrap">
+<table class="spec-table">
     <tr><th>Component</th><th>Shape (base config)</th><th>Role</th></tr>
     <tr><td>Embedding</td><td>16,384 × 768</td><td>Unigram tokens → vectors</td></tr>
     <tr><td>Q projection</td><td>768 × 768</td><td>32 heads × 64 dims</td></tr>
@@ -77,6 +98,7 @@
     <tr><td>SwiGLU</td><td>768→2048, 768→2048, 2048→768</td><td>Gated feed-forward</td></tr>
     <tr><td>LM head</td><td>768 × 16,384</td><td>Hidden → vocab logits</td></tr>
   </table>
+</div>
   <p>The KV projections are a third the size of the Q projection — that asymmetry <em>is</em> Grouped Query Attention, and it cuts attention memory by 66% at a cost of just +0.01 loss.</p>
   <div class="next-links">
     <a class="next-card" href="attention.html"><div class="t">Attention, deeply →</div><div class="d">GQA + Flash Attention: how the 3:1 grouping works</div></a>
@@ -85,11 +107,18 @@
   </div>
 </section>
 </main>
-<footer class="site-footer">
-  <div class="wrap foot-grid">
-    <div><div class="f-brand">Deep Reasoning <span>LLM</span></div><p class="f-note">A from-scratch transformer. MIT licensed.</p></div>
-    <div class="f-links"><a href="index.html">Home</a><a href="docs.html">Docs</a>
-    <a href="login.html">Sign in</a><a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a></div>
+<footer>
+  <div class="foot-inner">
+    <div><b>Deep Reasoning LLM</b> — a from-scratch transformer by <a href="https://github.com/anaa01011">anaa01011</a></div>
+    <nav class="f-links">
+      <a href="index.html">Home</a>
+      <a href="get-started.html">Get Started</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="docs.html">Docs</a>
+            <a href="login.html">Sign in</a>
+      <a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <div>MIT License</div>
   </div>
 </footer>
 <script>
@@ -115,6 +144,23 @@
   document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
   setTimeout(function(){document.querySelectorAll('.reveal:not(.in)').forEach(function(el){el.classList.add('in');});},1200);
 })();
+</script>
+<script>
+  (function () {
+    var btn = document.getElementById('menu-btn');
+    var menu = document.getElementById('mobile-menu');
+    if (!btn || !menu) return;
+    btn.addEventListener('click', function () {
+      var open = menu.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    menu.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    });
+    window.addEventListener('scroll', function () {
+      if (menu.classList.contains('open')) { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    }, { passive: true });
+  })();
 </script>
 </body>
 </html>

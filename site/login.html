@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="styles.css">
 <style>
 .auth-wrap{display:grid;grid-template-columns:1.05fr .95fr;min-height:calc(100vh - 132px)}
-.auth-side{position:relative;overflow:hidden;background:var(--ink);color:var(--paper);padding:64px 56px;display:flex;flex-direction:column;justify-content:space-between}
+.auth-side{position:relative;overflow:hidden;background:var(--accent);color:#fff;padding:64px 56px;display:flex;flex-direction:column;justify-content:space-between}
 .auth-grid-bg{position:absolute;inset:0;opacity:.16;background-image:linear-gradient(var(--paper) 1px,transparent 1px),linear-gradient(90deg,var(--paper) 1px,transparent 1px);background-size:44px 44px}
 .auth-side>*{position:relative;z-index:1}
 .auth-side .kicker{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:20px}
@@ -27,7 +27,7 @@
 .auth-tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:26px}
 .auth-tabs button{flex:1;border:0;background:none;font:inherit;font-size:.9rem;font-weight:500;padding:9px 0;border-radius:7px;cursor:pointer;color:var(--muted);transition:background .2s ease,color .2s ease}
 .auth-tabs button.active{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-[data-theme="dark"] .auth-tabs button.active{background:var(--ink);color:var(--paper)}
+[data-theme="dark"] .auth-tabs button.active{background:var(--accent);color:#fff}
 .field{margin-bottom:18px}
 .field label{display:block;font-size:.82rem;font-weight:600;margin-bottom:7px;letter-spacing:.01em}
 .field input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.95rem;padding:12px 14px;border-radius:9px;transition:border-color .2s ease,box-shadow .2s ease}
@@ -36,10 +36,10 @@
 .auth-row{display:flex;justify-content:space-between;align-items:center;margin:4px 0 20px;font-size:.85rem}
 .auth-row a{color:var(--accent);text-decoration:none}
 .auth-row a:hover{text-decoration:underline}
-.btn-primary{width:100%;border:0;background:var(--ink);color:var(--paper);font:inherit;font-weight:600;font-size:.95rem;padding:13px 0;border-radius:9px;cursor:pointer;transition:transform .18s ease,opacity .18s ease}
+.btn-primary{width:100%;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:600;font-size:.95rem;padding:13px 0;border-radius:9px;cursor:pointer;transition:transform .18s ease,opacity .18s ease}
 .btn-primary:hover{transform:translateY(-1px);opacity:.92}
 .btn-primary:disabled{opacity:.55;cursor:progress;transform:none}
-[data-theme="dark"] .btn-primary{background:var(--accent);color:var(--ink)}
+[data-theme="dark"] .btn-primary{background:var(--accent);color:#fff}
 .auth-alt{margin-top:22px;text-align:center;font-size:.85rem;color:var(--muted)}
 .auth-alt button{border:0;background:none;color:var(--accent);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .auth-note{margin-top:30px;padding-top:20px;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted);line-height:1.6}
@@ -58,15 +58,31 @@
 </div>
 
 <header class="masthead">
+    <div class="masthead-inner">
   <a class="brand" href="index.html">Deep Reasoning LLM</a>
   <nav class="nav">
     <a href="index.html">Home</a>
     <a href="architecture.html">Architecture</a>
     <a href="docs.html">Docs</a>
+      <a class="chat-cta" href="chat.html"><span class="cta-full">Chat with model</span><span class="cta-short">Chat</span></a>
     <a href="login.html" aria-current="page">Sign in</a>
   </nav>
+    <nav class="mobile-menu" id="mobile-menu">
+      <a href="index.html">Home</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="attention.html">Attention</a>
+      <a href="expert-iteration.html">Expert Iteration</a>
+      <a href="scaling.html">Scaling</a>
+      <a href="performance.html">Performance</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="docs.html">Docs</a>
+      <a href="get-started.html">Get Started</a>
+      <a href="chat.html">Chat with model</a>
+      <a class="active" href="login.html">Sign in</a>
+    </nav>
   <button id="theme-toggle" aria-label="Toggle dark mode">☾</button>
-</header>
+    </div>
+  </header>
 
 <main class="auth-wrap">
   <aside class="auth-side">
@@ -122,16 +138,26 @@
 
       <div class="auth-note">
         Accounts are stored on the project's own server — passwords are hashed with
-        <code>bcrypt</code> and sessions use signed <code>JWT</code> tokens. Nothing is kept in
+        <code>Argon2id</code> and sessions use signed <code>JWT</code> tokens. Nothing is kept in
         your browser beyond the session cookie.
       </div>
     </div>
   </section>
 </main>
 
-<footer class="footer">
-  <div>Deep Reasoning LLM — a from-scratch transformer study.</div>
-  <div><a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub ↗</a></div>
+<footer>
+  <div class="foot-inner">
+    <div><b>Deep Reasoning LLM</b> — a from-scratch transformer by <a href="https://github.com/anaa01011">anaa01011</a></div>
+    <nav class="f-links">
+      <a href="index.html">Home</a>
+      <a href="get-started.html">Get Started</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="docs.html">Docs</a>
+            <a href="login.html">Sign in</a>
+      <a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <div>MIT License</div>
+  </div>
 </footer>
 
 <script>
@@ -279,6 +305,23 @@ document.getElementById('auth-form').addEventListener('submit', async function(e
   else{window.addEventListener('load',function(){setTimeout(hide,450);});}
   setTimeout(hide,2500);
 })();
+</script>
+<script>
+  (function () {
+    var btn = document.getElementById('menu-btn');
+    var menu = document.getElementById('mobile-menu');
+    if (!btn || !menu) return;
+    btn.addEventListener('click', function () {
+      var open = menu.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    menu.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    });
+    window.addEventListener('scroll', function () {
+      if (menu.classList.contains('open')) { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    }, { passive: true });
+  })();
 </script>
 </body>
 </html>

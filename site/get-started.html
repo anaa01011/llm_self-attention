@@ -21,8 +21,11 @@
   <div class="sk sk-line"></div>
 </div>
 <header class="masthead">
-  <a class="brand" href="index.html">Deep Reasoning <span>LLM</span></a>
-  <nav>
+    <div class="masthead-inner">
+  <a class="brand" href="index.html">Deep Reasoning <em>LLM</em></a>
+  <nav><button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
     <a href="index.html">Home</a>
     <a href="architecture.html">Architecture</a>
     <a href="attention.html">Attention</a>
@@ -31,6 +34,7 @@
     <a href="performance.html">Performance</a>
     <a href="roadmap.html">Roadmap</a>
     <a href="docs.html">Docs</a>
+      <a class="chat-cta" href="chat.html"><span class="cta-full">Chat with model</span><span class="cta-short">Chat</span></a>
     <a href="login.html">Sign in</a>
     <a class="gh" href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a>
     <button class="theme-toggle" aria-label="Toggle dark mode">
@@ -38,14 +42,30 @@
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
     </button>
   </nav>
-</header>
+    <nav class="mobile-menu" id="mobile-menu">
+      <a href="index.html">Home</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="attention.html">Attention</a>
+      <a href="expert-iteration.html">Expert Iteration</a>
+      <a href="scaling.html">Scaling</a>
+      <a href="performance.html">Performance</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="docs.html">Docs</a>
+      <a class="active" href="get-started.html">Get Started</a>
+      <a href="chat.html">Chat with model</a>
+      <a href="login.html">Sign in</a>
+    </nav>
+    </div>
+  </header>
 <div id="progress"></div>
 <main>
 <section class="page-hero reveal">
+  <div class="wrap">
   <div class="crumb"><a href="index.html">Home</a> / Get Started</div>
   <div class="kicker">Zero to tokens</div>
   <h1>Get started</h1>
   <p class="lede">Clone, install, train the Nano preset, generate text. The whole pipeline runs on one consumer GPU — the Nano rung exists precisely so your first end-to-end pass takes hours, not weeks.</p>
+  </div>
 </section>
 <section class="wrap prose reveal">
   <h2>1 — Clone and install</h2>
@@ -70,13 +90,15 @@ pip install -r requirements.txt
   <h2>5 — Run the self-improvement loop</h2>
   <p>Once a model trains cleanly, point it at the expert iteration cycle: generate candidate solutions, verify them, retrain on the survivors. See the <a href="expert-iteration.html">Expert Iteration</a> page and <code>EXPERT_ITERATION_READY.md</code> for the loop's flags and dataset layout.</p>
   <h2>Common first-run issues</h2>
-  <table class="spec-table">
+  <div class="tbl-wrap">
+<table class="spec-table">
     <tr><th>Symptom</th><th>First check</th></tr>
     <tr><td>Loss NaNs early</td><td>Learning rate too high for the preset; drop it, or verify FP16/BF16 settings</td></tr>
     <tr><td>CUDA OOM</td><td>Reduce batch size or sequence length; GQA + Flash Attention should already be on</td></tr>
     <tr><td>Loss stuck ~9.7</td><td>Data pipeline issue — the model is seeing no real tokens; check tokenization</td></tr>
     <tr><td>Slow steps</td><td>Confirm Flash Attention kernel is active, not the fallback path</td></tr>
   </table>
+</div>
   <div class="next-links">
     <a class="next-card" href="docs.html"><div class="t">Full docs →</div><div class="d">QUICKSTART.md, TROUBLESHOOTING.md, DEPLOYMENT.md</div></a>
     <a class="next-card" href="scaling.html"><div class="t">Scaling →</div><div class="d">Choose your rung</div></a>
@@ -84,11 +106,18 @@ pip install -r requirements.txt
   </div>
 </section>
 </main>
-<footer class="site-footer">
-  <div class="wrap foot-grid">
-    <div><div class="f-brand">Deep Reasoning <span>LLM</span></div><p class="f-note">A from-scratch transformer. MIT licensed.</p></div>
-    <div class="f-links"><a href="index.html">Home</a><a href="docs.html">Docs</a>
-    <a href="login.html">Sign in</a><a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a></div>
+<footer>
+  <div class="foot-inner">
+    <div><b>Deep Reasoning LLM</b> — a from-scratch transformer by <a href="https://github.com/anaa01011">anaa01011</a></div>
+    <nav class="f-links">
+      <a href="index.html">Home</a>
+      <a href="get-started.html">Get Started</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="docs.html">Docs</a>
+            <a href="login.html">Sign in</a>
+      <a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <div>MIT License</div>
   </div>
 </footer>
 <script>
@@ -114,6 +143,23 @@ pip install -r requirements.txt
   document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
   setTimeout(function(){document.querySelectorAll('.reveal:not(.in)').forEach(function(el){el.classList.add('in');});},1200);
 })();
+</script>
+<script>
+  (function () {
+    var btn = document.getElementById('menu-btn');
+    var menu = document.getElementById('mobile-menu');
+    if (!btn || !menu) return;
+    btn.addEventListener('click', function () {
+      var open = menu.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    menu.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    });
+    window.addEventListener('scroll', function () {
+      if (menu.classList.contains('open')) { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    }, { passive: true });
+  })();
 </script>
 </body>
 </html>
