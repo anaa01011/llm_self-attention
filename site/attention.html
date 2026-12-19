@@ -21,8 +21,11 @@
   <div class="sk sk-line"></div>
 </div>
 <header class="masthead">
-  <a class="brand" href="index.html">Deep Reasoning <span>LLM</span></a>
-  <nav>
+    <div class="masthead-inner">
+  <a class="brand" href="index.html">Deep Reasoning <em>LLM</em></a>
+  <nav><button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
     <a href="index.html">Home</a>
     <a href="architecture.html">Architecture</a>
     <a href="attention.html" class="active">Attention</a>
@@ -31,6 +34,7 @@
     <a href="performance.html">Performance</a>
     <a href="roadmap.html">Roadmap</a>
     <a href="docs.html">Docs</a>
+      <a class="chat-cta" href="chat.html"><span class="cta-full">Chat with model</span><span class="cta-short">Chat</span></a>
     <a href="login.html">Sign in</a>
     <a class="gh" href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a>
     <button class="theme-toggle" aria-label="Toggle dark mode">
@@ -38,14 +42,30 @@
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
     </button>
   </nav>
-</header>
+    <nav class="mobile-menu" id="mobile-menu">
+      <a href="index.html">Home</a>
+      <a href="architecture.html">Architecture</a>
+      <a class="active" href="attention.html">Attention</a>
+      <a href="expert-iteration.html">Expert Iteration</a>
+      <a href="scaling.html">Scaling</a>
+      <a href="performance.html">Performance</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="docs.html">Docs</a>
+      <a href="get-started.html">Get Started</a>
+      <a href="chat.html">Chat with model</a>
+      <a href="login.html">Sign in</a>
+    </nav>
+    </div>
+  </header>
 <div id="progress"></div>
 <main>
 <section class="page-hero reveal">
+  <div class="wrap">
   <div class="crumb"><a href="index.html">Home</a> / Attention</div>
   <div class="kicker">The core mechanism</div>
   <h1>Attention, deeply</h1>
   <p class="lede">Two upgrades define this model's attention: Grouped Query Attention shrinks the KV cache, and Flash Attention changes how the math is executed. Together they buy 66% memory savings and faster training at almost no quality cost.</p>
+  </div>
 </section>
 <section class="wrap prose reveal">
   <div class="stat-row">
@@ -73,12 +93,14 @@ KV heads:        k0,v0          k1,v1       ...       k7,v7
     <li><strong>Exactness:</strong> it is not an approximation — the result is bit-for-bit the same attention, computed smarter.</li>
   </ul>
   <h2>What this buys in practice</h2>
-  <table class="spec-table">
+  <div class="tbl-wrap">
+<table class="spec-table">
     <tr><th>Upgrade</th><th>Memory</th><th>Speed</th><th>Quality</th></tr>
     <tr><td>GQA 3:1</td><td>−66% KV cache</td><td>~neutral</td><td>+0.01 loss</td></tr>
     <tr><td>Flash Attention</td><td>O(N) attention</td><td>faster train + decode</td><td>identical output</td></tr>
     <tr><td>Combined</td><td>longer contexts per GPU</td><td>410 tok/s FP16 decode</td><td>~unchanged</td></tr>
   </table>
+</div>
   <p>The compounding effect: with 66% less KV cache and O(N) attention memory, the same RTX 4090 trains sequences that would otherwise not fit — which is what makes the 2.7B preset trainable on consumer hardware at all.</p>
   <div class="next-links">
     <a class="next-card" href="architecture.html"><div class="t">← Architecture</div><div class="d">The full block, end to end</div></a>
@@ -87,11 +109,18 @@ KV heads:        k0,v0          k1,v1       ...       k7,v7
   </div>
 </section>
 </main>
-<footer class="site-footer">
-  <div class="wrap foot-grid">
-    <div><div class="f-brand">Deep Reasoning <span>LLM</span></div><p class="f-note">A from-scratch transformer. MIT licensed.</p></div>
-    <div class="f-links"><a href="index.html">Home</a><a href="docs.html">Docs</a>
-    <a href="login.html">Sign in</a><a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a></div>
+<footer>
+  <div class="foot-inner">
+    <div><b>Deep Reasoning LLM</b> — a from-scratch transformer by <a href="https://github.com/anaa01011">anaa01011</a></div>
+    <nav class="f-links">
+      <a href="index.html">Home</a>
+      <a href="get-started.html">Get Started</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="docs.html">Docs</a>
+            <a href="login.html">Sign in</a>
+      <a href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <div>MIT License</div>
   </div>
 </footer>
 <script>
@@ -117,6 +146,23 @@ KV heads:        k0,v0          k1,v1       ...       k7,v7
   document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
   setTimeout(function(){document.querySelectorAll('.reveal:not(.in)').forEach(function(el){el.classList.add('in');});},1200);
 })();
+</script>
+<script>
+  (function () {
+    var btn = document.getElementById('menu-btn');
+    var menu = document.getElementById('mobile-menu');
+    if (!btn || !menu) return;
+    btn.addEventListener('click', function () {
+      var open = menu.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    menu.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    });
+    window.addEventListener('scroll', function () {
+      if (menu.classList.contains('open')) { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    }, { passive: true });
+  })();
 </script>
 </body>
 </html>

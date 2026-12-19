@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat — Deep Reasoning LLM</title>
+<meta name="description" content="Talk to Deep Reasoning LLM — a from-scratch transformer with GQA, RoPE, SwiGLU and Flash Attention.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>
+  (function () {
+    var t = localStorage.getItem('theme');
+    if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<style>
+/* ---------- chat page ---------- */
+.chat-wrap{max-width:820px;margin:0 auto;padding:32px 20px 0;display:flex;flex-direction:column;height:calc(100dvh - 64px)}
+.chat-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:8px 4px 18px;border-bottom:1px solid var(--line)}
+.chat-head h1{font-family:Fraunces,serif;font-size:1.9rem;margin:0}
+.chat-head .sub{font-family:Inter,sans-serif;font-size:.8rem;color:var(--ink-soft)}
+.chat-status{margin-left:auto;display:flex;align-items:center;gap:7px;font-family:Inter,sans-serif;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.chat-status .dot{width:8px;height:8px;border-radius:50%;background:var(--ok,#2f9e44);box-shadow:0 0 0 3px rgba(47,158,68,.15)}
+.chat-status.offline .dot{background:#c2410c;box-shadow:0 0 0 3px rgba(194,65,12,.15)}
+
+.chat-log{flex:1;overflow-y:auto;padding:26px 4px;display:flex;flex-direction:column;gap:22px;scroll-behavior:smooth}
+.msg{display:flex;gap:14px;max-width:100%;animation:msg-in .45s var(--ease) both}
+@keyframes msg-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.msg .avatar{flex:0 0 34px;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-family:Fraunces,serif;font-size:1rem;border:1px solid var(--line);background:var(--paper-2)}
+.msg.user .avatar{background:var(--accent);color:#fff;border-color:var(--accent)}
+.msg .bubble{min-width:0}
+.msg .who{font-family:Inter,sans-serif;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:5px}
+.msg .text{font-family:'Source Serif 4',serif;font-size:1.02rem;line-height:1.65;white-space:pre-wrap;word-wrap:break-word}
+.msg .text code{font-family:'JetBrains Mono',monospace;font-size:.85em;background:var(--paper-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.msg .text .cursor{display:inline-block;width:8px;height:1.05em;background:var(--accent);vertical-align:text-bottom;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.typing{display:inline-flex;gap:5px;align-items:center;padding:6px 2px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--accent);opacity:.4;animation:tp 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes tp{0%,60%,100%{transform:none;opacity:.35}30%{transform:translateY(-5px);opacity:1}}
+
+.chat-empty{margin:auto;text-align:center;max-width:460px;padding:24px}
+.chat-empty .glyph{font-family:Fraunces,serif;font-size:2.6rem;color:var(--accent);line-height:1}
+.chat-empty h2{font-family:Fraunces,serif;font-weight:500;font-size:1.5rem;margin:.5em 0 .3em}
+.chat-empty p{font-family:Inter,sans-serif;font-size:.9rem;color:var(--ink-soft);line-height:1.6;margin:0 0 20px}
+.suggestions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.suggestions button{font-family:Inter,sans-serif;font-size:.82rem;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;transition:all .25s var(--ease)}
+.suggestions button:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+
+.chat-bar{border-top:1px solid var(--line);padding:16px 0 20px;background:var(--paper)}
+.chat-input-row{display:flex;gap:10px;align-items:flex-end;border:1px solid var(--line);border-radius:14px;background:var(--paper-2);padding:10px 10px 10px 18px;transition:border-color .25s,box-shadow .25s}
+.chat-input-row:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(180,83,9,.12)}
+.chat-input-row textarea{flex:1;border:0;background:transparent;resize:none;font-family:'Source Serif 4',serif;font-size:1rem;line-height:1.5;color:var(--ink);outline:none;max-height:140px;min-height:24px;padding:4px 0}
+.send-btn{flex:0 0 auto;width:42px;height:42px;border-radius:11px;border:0;background:var(--accent);color:#fff;cursor:pointer;display:grid;place-items:center;transition:all .2s var(--ease)}
+.send-btn:hover{background:var(--accent-2);transform:translateY(-1px)}
+.send-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.chat-meta{display:flex;justify-content:space-between;font-family:Inter,sans-serif;font-size:.7rem;color:var(--ink-soft);padding:8px 6px 0}
+.chat-meta button{background:none;border:0;color:var(--ink-soft);cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:3px}
+.chat-meta button:hover{color:var(--accent)}
+@media(max-width:640px){.chat-head .sub{display:none}.chat-wrap{padding:20px 12px 0}}
+</style>
+</head>
+<body>
+<div id="skeleton" aria-hidden="true">
+  <div class="sk sk-logo"></div>
+  <div class="sk sk-bar"></div>
+  <div class="sk sk-line"></div>
+  <div class="sk sk-line w2"></div>
+  <div class="sk sk-cards"><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div></div>
+</div>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="brand" href="index.html">Deep Reasoning <em>LLM</em></a>
+    <nav><button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+      <a href="index.html">Home</a>
+      <a href="docs.html">Docs</a>
+      <a href="chat.html" aria-current="page">Chat</a>
+      <a href="login.html">Sign in</a>
+      <a class="gh" href="https://github.com/anaa01011/llm_self-attention" target="_blank" rel="noopener">GitHub ↗</a>
+      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </nav>
+    <nav class="mobile-menu" id="mobile-menu">
+      <a href="index.html">Home</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="attention.html">Attention</a>
+      <a href="expert-iteration.html">Expert Iteration</a>
+      <a href="scaling.html">Scaling</a>
+      <a href="performance.html">Performance</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="docs.html">Docs</a>
+      <a href="get-started.html">Get Started</a>
+      <a class="active" href="chat.html">Chat with model</a>
+      <a href="login.html">Sign in</a>
+    </nav>
+  </div>
+</header>
+
+<main class="chat-wrap">
+  <div class="chat-head">
+    <h1>Chat</h1>
+    <span class="sub">Talk to the model — streamed token by token</span>
+    <span class="chat-status" id="chat-status"><span class="dot"></span><span id="status-label">Connecting…</span></span>
+  </div>
+
+  <div class="chat-log" id="chat-log" aria-live="polite">
+    <div class="chat-empty" id="chat-empty">
+      <div class="glyph">✳</div>
+      <h2>Talk to the model</h2>
+      <p>Ask anything — the transformer answers from <code>scripts/generate.py</code> under the hood. History stays in this tab.</p>
+      <div class="suggestions">
+        <button data-q="Explain self-attention in one paragraph.">Explain self-attention</button>
+        <button data-q="Why does grouped-query attention save memory?">Why GQA?</button>
+        <button data-q="What is expert iteration?">What is expert iteration?</button>
+        <button data-q="Write a haiku about gradient descent.">A haiku, please</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-bar">
+    <div class="chat-input-row">
+      <textarea id="chat-input" rows="1" placeholder="Ask the model anything…" aria-label="Message"></textarea>
+      <button class="send-btn" id="send-btn" aria-label="Send message" title="Send">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+    <div class="chat-meta">
+      <span>Enter to send · Shift+Enter for a new line</span>
+      <button id="clear-btn">Clear conversation</button>
+    </div>
+  </div>
+</main>
+
+<script>
+// ---- theme toggle ----
+var toggle=document.getElementById('theme-toggle');
+toggle.addEventListener('click',function(){
+  var cur=document.documentElement.getAttribute('data-theme');
+  var next=cur==='dark'?'light':'dark';
+  document.documentElement.classList.add('theme-anim');
+  document.documentElement.setAttribute('data-theme',next);
+  localStorage.setItem('theme',next);
+  setTimeout(function(){document.documentElement.classList.remove('theme-anim')},600);
+});
+
+// ---- skeleton dismiss ----
+window.addEventListener('load',function(){
+  var sk=document.getElementById('skeleton');
+  if(sk){sk.style.opacity='0';setTimeout(function(){sk.remove()},350);}
+});
+setTimeout(function(){var sk=document.getElementById('skeleton');if(sk)sk.remove()},2500);
+
+// ---- chat engine ----
+var API='/api/chat';
+var log=document.getElementById('chat-log');
+var empty=document.getElementById('chat-empty');
+var input=document.getElementById('chat-input');
+var sendBtn=document.getElementById('send-btn');
+var statusEl=document.getElementById('chat-status');
+var statusLabel=document.getElementById('status-label');
+var chatHistory=[];
+var busy=false;
+
+function setStatus(ok,label){
+  statusEl.classList.toggle('offline',!ok);
+  statusLabel.textContent=label;
+}
+
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+
+function addMsg(role,text){
+  var m=el('div','msg '+role);
+  m.appendChild(el('div','avatar',role==='user'?'You'.charAt(0):'✳'));
+  var b=el('div','bubble');
+  b.appendChild(el('div','who',role==='user'?'You':'Deep Reasoning LLM'));
+  var t=el('div','text');
+  t.textContent=text;
+  b.appendChild(t);
+  m.appendChild(b);
+  log.appendChild(m);
+  log.scrollTop=log.scrollHeight;
+  return t;
+}
+
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function render(t,html){
+  // minimal inline-code styling on streamed text
+  html.innerHTML=escapeHtml(t).replace(/`([^`]+)`/g,'<code>$1</code>');
+}
+
+// demo generator — used when no backend is reachable
+var DEMO={
+  'self-attention':'Self-attention lets every token look at every other token and decide what matters. Each token emits a query, a key and a value; attention scores are the dot products of queries against keys, softmaxed into weights, and each token becomes a weighted sum of the values. Nothing recurs, nothing convolves — context is pure learned similarity.',
+  'gqa':'Grouped-query attention shares key/value heads across groups of query heads. With 32 query heads and 8 KV heads, the KV cache shrinks by 66% — the dominant memory cost at inference — while quality loss is measured at roughly +0.01 validation loss.',
+  'expert iteration':'Expert iteration is a self-improving loop: the model generates many candidate solutions, keeps the ones that verify, and fine-tunes on its own verified outputs. Each round the model learns from problems it could only solve by search — turning test-time compute into training data.',
+  'haiku':'Weights drift through night,\nloss descends the silent slope —\ndawn: a lower loss.'
+};
+
+function demoReply(q){
+  var l=q.toLowerCase();
+  if(l.indexOf('self-attention')>=0||l.indexOf('attention in')>=0)return DEMO['self-attention'];
+  if(l.indexOf('gqa')>=0||l.indexOf('grouped')>=0)return DEMO['gqa'];
+  if(l.indexOf('expert iteration')>=0)return DEMO['expert iteration'];
+  if(l.indexOf('haiku')>=0)return DEMO['haiku'];
+  return 'This is demo mode — the model service isn\'t reachable yet. Once the backend is deployed, this chat streams real tokens from the transformer. Meanwhile, try the docs: the architecture and attention pages cover how every piece works.';
+}
+
+async function streamReply(text, onToken){
+  // try the real backend first (SSE-style line streaming)
+  try{
+    var res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:chatHistory.slice(-10),stream:true})});
+    if(!res.ok)throw new Error('status '+res.status);
+    var reader=res.body.getReader(),dec=new TextDecoder(),buf='';
+    while(true){
+      var r=await reader.read();
+      if(r.done)break;
+      buf+=dec.decode(r.value,{stream:true});
+      var lines=buf.split('\n');buf=lines.pop();
+      for(var i=0;i<lines.length;i++){
+        var line=lines[i];
+        if(line.startsWith('data: ')){
+          var payload=line.slice(6);
+          if(payload==='[DONE]')return 'live';
+          try{var j=JSON.parse(payload);if(j.token)onToken(j.token);}catch(e){onToken(payload);}
+        }
+      }
+    }
+    return 'live';
+  }catch(e){
+    // fallback: demo, typed out at reading pace
+    var full=demoReply(text);
+    for(var k=0;k<full.length;k++){
+      onToken(full[k]);
+      await new Promise(function(r){setTimeout(r,12)});
+    }
+    return 'demo';
+  }
+}
+
+async function send(q){
+  if(busy||!q.trim())return;
+  busy=true;sendBtn.disabled=true;
+  empty.style.display='none';
+  addMsg('user',q);
+  chatHistory.push({role:'user',content:q});
+  input.value='';input.style.height='auto';
+
+  var t=addMsg('assistant','');
+  t.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
+
+  var acc='';
+  var started=false;
+  var mode=await streamReply(q,function(tok){
+    if(!started){started=true;t.innerHTML='';}
+    acc+=tok;
+    render(acc,t);
+    log.scrollTop=log.scrollHeight;
+  });
+
+  chatHistory.push({role:'assistant',content:acc});
+  if(mode==='demo'){setStatus(false,'Demo mode');}
+  else{setStatus(true,'Model live');}
+  busy=false;sendBtn.disabled=false;input.focus();
+}
+
+// probe backend once on load
+(async function(){
+  try{
+    var r=await fetch('/api/health',{method:'GET'});
+    if(r.ok){setStatus(true,'Model live');}else{setStatus(false,'Demo mode');}
+  }catch(e){setStatus(false,'Demo mode');}
+})();
+
+sendBtn.addEventListener('click',function(){send(input.value)});
+input.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(input.value);}
+});
+input.addEventListener('input',function(){
+  input.style.height='auto';
+  input.style.height=Math.min(input.scrollHeight,140)+'px';
+});
+document.querySelectorAll('.suggestions button').forEach(function(b){
+  b.addEventListener('click',function(){send(b.dataset.q)});
+});
+document.getElementById('clear-btn').addEventListener('click',function(){
+  chatHistory=[];log.innerHTML='';log.appendChild(empty);empty.style.display='';input.focus();
+});
+</script>
+<script>
+  (function () {
+    var btn = document.getElementById('menu-btn');
+    var menu = document.getElementById('mobile-menu');
+    if (!btn || !menu) return;
+    btn.addEventListener('click', function () {
+      var open = menu.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    menu.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    });
+    window.addEventListener('scroll', function () {
+      if (menu.classList.contains('open')) { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    }, { passive: true });
+  })();
+</script>
+</body>
+</html>
